@@ -13,7 +13,7 @@ const url = (p: Photo, width: number) =>
 // the size every thumbnail used to be, so no screen downloads more than before.
 const srcset = (p: Photo, widths: number[]) => widths.map((w) => `${url(p, w)} ${w}w`).join(', ');
 // The contact sheet is three columns on desktop and two on small screens.
-const SIZES = '(min-width: 1100px) 280px, (min-width: 761px) 26vw, 46vw';
+const SIZES = '(min-width: 1100px) 360px, (min-width: 761px) 30vw, 46vw';
 ---
 
 <Plain section="photos" title="Photographs" description="A collection of photographs." wide>

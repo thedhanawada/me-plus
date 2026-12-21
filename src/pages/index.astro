@@ -1,34 +1,52 @@
 ---
 import Plain from '../layouts/Plain.astro';
-import Ext from '../components/Ext.astro';
-import H2 from '../components/H2.astro';
-import SideH from '../components/SideH.astro';
-import { link } from '../lib/ui';
+import SelectedProjects from '../components/SelectedProjects.astro';
 import { experiences, photos, posts, WATCHLIST_MEDIA } from '../data';
-const current = experiences.find((e) => /present/i.test(e.period));
+
+const current = experiences.find(e => /present/i.test(e.period));
 const sortedPosts = [...posts].sort((a,b) => b.date.localeCompare(a.date));
-const watching = WATCHLIST_MEDIA.filter((m) => m.category === 'current');
+const watching = WATCHLIST_MEDIA.filter(m => m.category === 'current');
+const cloud = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLOUDINARY_CLOUD_NAME;
 ---
 <Plain section="home" wide>
-  <div class="home-intro"><div>
-  <h1 class="home-title">N.R. Dhanawada</h1>
-  <div class="home-copy">
-    <p>I'm a solutions architect{current && <> at {current.company}</>} in Sydney. I work on technology architecture across the organisation, including data platforms, integrations, CRM and internal tools.</p>
-    <p>Mostly, I find why something is broken and fix it properly instead of patching the symptom. <a href="/about" class={link}>Work and education</a>.</p>
+  <section class="hero">
+    <div>
+      <p class="location label">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+        Sydney, Australia
+      </p>
+      <h1>N.R. Dhanawada</h1>
+      <p class="bio">I’m a <strong>solutions architect</strong>{current && <> at {current.company}</>}. I design data platforms, integrations and internal tools for teams delivering employment and skills programs across Australia.</p>
+      <div class="actions">
+        <a class="contact" href="mailto:nirmal@dhanawada.org">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Get in touch
+        </a>
+        <a href="/about">More about me <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <img src="/harbour.webp" width="1200" height="800" fetchpriority="high" alt="Sydney Harbour Bridge and Opera House in blue ink" />
+  </section>
+
+  <div class="section-bar"><h2>Selected projects</h2><a href="/projects">All projects →</a></div>
+  <SelectedProjects />
+  <div class="section-bar"><h2>Latest notes</h2><a href="/notes">All notes →</a></div>
+  <ul>{sortedPosts.slice(0,3).map(post => (
+    <li class="note-row">
+      <time datetime={post.date}>{post.date}</time>
+      <div><h3><a href={`/notes/${post.slug}`}>{post.title}</a></h3><p>{post.summary}</p></div>
+    </li>
+  ))}</ul>
+  <div class="interests">
+    <section>
+      <div class="section-bar"><h2>Photographs</h2><a href="/art">View all {photos.length} →</a></div>
+      {cloud && <a href="/art" class="preview" aria-label="Explore the photo gallery">
+        {photos.filter(p => p.favorite).map(p => <img loading="lazy" alt={p.alt} src={`https://res.cloudinary.com/${cloud}/image/upload/w_600,q_auto,f_auto/${p.id}`} />)}
+      </a>}
+    </section>
+    <section>
+      <div class="section-bar"><h2>Watching</h2><a href="/tv">Full list →</a></div>
+      <ul>{watching.map(m => <li>{m.title}</li>)}</ul>
+    </section>
   </div>
-  </div>
-    <figure><img src="https://res.cloudinary.com/dyntcx472/image/upload/q_auto,f_auto,w_1000/art002e000192_yso465" alt="Earth photographed from the Orion spacecraft window during Artemis II, April 2026" width="1000" height="666" class="w-full h-auto" /><figcaption class="mt-3"><Ext href="https://www.nasa.gov/image-article/hello-world/">Earth from Orion</Ext>, Artemis II, April 2026. NASA.</figcaption></figure>
-  </div>
-  <div class="home-sections"><div>
-  <H2>Notes</H2>
-  <ul>{sortedPosts.map(post => <li class="note-row"><time datetime={post.date}>{post.date}</time><div><h3><a href={`/notes/${post.slug}`} class={link}>{post.title}</a></h3><p>{post.summary}</p></div></li>)}</ul>
-  <H2>Projects</H2>
-  <article class="project-row"><h3><a href="/projects/forcecalendar" class={link}>forceCalendar</a></h3><p>A calendar engine and UI library for Salesforce.</p></article>
-  <article class="project-row"><h3><a href="/projects/servicecite" class={link}>ServiceCite</a></h3><p>An independent, source-cited reference for Australian employment services guidelines.</p></article>
-  <p class="mt-5"><a href="/projects" class={link}>Other projects and contributions</a></p>
-  </div><aside class="home-aside">
-    <SideH>Photographs</SideH><p><a href="/art" class={link}>{photos.length} photographs</a>.</p>
-    <SideH>Watching</SideH><ul class="space-y-1">{watching.map(m => <li>{m.title}</li>)}</ul><p><a href="/tv" class={link}>The full list</a></p>
-    <SideH>Contact</SideH><p><a href="mailto:nirmal@dhanawada.org" class={link}>nirmal@dhanawada.org</a></p><p><Ext href="https://github.com/thedhanawada">GitHub</Ext></p>
-  </aside></div>
 </Plain>
