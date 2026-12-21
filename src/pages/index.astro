@@ -1,4 +1,5 @@
 ---
+import Harbour from '../components/Harbour.astro';
 import Plain from '../layouts/Plain.astro';
 import SelectedProjects from '../components/SelectedProjects.astro';
 import { experiences, photos, posts, WATCHLIST_MEDIA } from '../data';
@@ -10,12 +11,11 @@ const cloud = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLO
 ---
 <Plain section="home" wide>
   <header class="frontispiece">
+    <div class="hello">Hello from Sydney!</div>
     <h1>N.R. <em>Dhanawada</em></h1>
-    <p>I’m a <a href="/about">solutions architect</a>{current && <> at {current.company}</>} in Sydney.<br />
+    <p>I’m a <a href="/about">solutions architect</a>{current && <> at {current.company}</>}.<br />
       Outside work, I <a href="/notes">write</a>, <a href="/art">take photographs</a> and <a href="/projects">build things</a>.</p>
-    <div class="panorama">
-      <div class="harbour" role="img" aria-label="A sailboat crosses Sydney Harbour between the bridge and the Opera House."></div>
-    </div>
+    <Harbour />
   </header>
 
   <div class="notebook">
@@ -29,16 +29,16 @@ const cloud = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLO
       ))}</ul>
     </section>
     <section>
-      <h2><a href="/projects">Projects</a></h2>
-      <SelectedProjects />
-    </section>
-  </div>
-  <div class="interests">
-    <section>
       <h2><a href="/art">Photographs</a></h2>
       {cloud && <a href="/art" class="preview" aria-label="Explore the photo gallery">
         {photos.filter(p => p.favorite).map(p => <img loading="lazy" alt={p.alt} src={`https://res.cloudinary.com/${cloud}/image/upload/w_600,q_auto,f_auto/${p.id}`} />)}
       </a>}
+    </section>
+  </div>
+  <div class="interests">
+    <section>
+      <h2><a href="/projects">Projects</a></h2>
+      <SelectedProjects />
     </section>
     <section>
       <h2><a href="/tv">Watching</a></h2>
