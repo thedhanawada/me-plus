@@ -80,8 +80,8 @@ const NAV = [
     >Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <a href="/" class="wordmark" aria-label="N.R. Dhanawada, home"><img src="/favicon.svg" width="34" height="34" alt="" />N.R. Dhanawada</a>
         <nav class="site-nav" aria-label="Site">{NAV.map((item) => <a href={item.path} aria-current={item.name === section ? 'page' : undefined}>{item.name === 'tv' ? 'TV' : item.name}</a>)}</nav>
+        <div class="local-time">Sydney <time id="sydney-time"></time></div>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to Dark theme"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
           <path class="dark:hidden" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
           <g class="hidden dark:inline"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
@@ -94,7 +94,7 @@ const NAV = [
       </div>
       <footer class="site-footer">
         <div><a href="mailto:nirmal@dhanawada.org" class={link}>nirmal@dhanawada.org</a><a href="https://github.com/thedhanawada">GitHub</a><a href="https://github.com/thedhanawada/me-plus" target="_blank" rel="noopener noreferrer" class={link}>Source</a><a href="/rss.xml" class={link}>RSS</a><button id="shortcuts-toggle" type="button">Keyboard shortcuts</button></div>
-        <p class="footer-disclaimer">The projects and opinions on this site are my own and do not represent my employer or my family.</p>
+        <p class="footer-disclaimer">© N.R. Dhanawada · The projects and opinions on this site are my own and do not represent my employer or my family.</p>
       </footer>
       </div>
     </div>
@@ -123,6 +123,14 @@ const NAV = [
 </html>
 
 <script>
+  const clock = document.getElementById('sydney-time');
+  const format = new Intl.DateTimeFormat('en-AU', {
+    timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit',
+  });
+  const updateTime = () => { if (clock) clock.textContent = format.format(new Date()); };
+  updateTime();
+  setInterval(updateTime, 15000);
+
   const root = document.documentElement;
   const themeButton = document.getElementById('theme-toggle');
   const syncThemeButton = () => themeButton?.setAttribute('aria-label', root.classList.contains('dark') ? 'Switch to Light theme' : 'Switch to Dark theme');

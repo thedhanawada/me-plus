@@ -26,11 +26,10 @@ export interface Product {
 
 export const products: Product[] = [
   {
-    name: 'ServiceCite',
-    url: 'https://www.servicecite.org',
-    tagline: 'An independent, source-cited reference for Australian employment services guidelines.',
-    description:
-      'Search, read and cite the public Workforce Australia and IEA guidelines. Every passage shows the source version and effective date, and links to the official publication. It is a place to find the source, not a substitute for it.',
+    name: 'Australian Work and Skills Explorer',
+    url: 'https://www.workandskills.org/',
+    tagline: 'A guide to Australian employment programs, local providers and payment rates.',
+    description: 'Ask a question and read the official sources behind the answer.',
   },
 ];
 

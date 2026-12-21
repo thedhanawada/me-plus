@@ -4,6 +4,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/projects/servicecite",
+      "destination": "https://www.workandskills.org/",
+      "permanent": true
+    },
+    {
       "source": "/lab",
       "destination": "/about",
       "permanent": true
