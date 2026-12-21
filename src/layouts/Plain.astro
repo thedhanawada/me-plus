@@ -86,7 +86,7 @@ const shareImage = new URL('/og.png', Astro.site).href;
         {hasSidebar && <aside class="page-aside"><slot name="sidebar" /></aside>}
       </div>
       <footer class="site-footer">
-        <div><a href="mailto:nirmal@dhanawada.org" class={link}>nirmal@dhanawada.org</a><a href="https://github.com/thedhanawada">GitHub</a><a href="https://github.com/thedhanawada/me-plus" target="_blank" rel="noopener noreferrer" class={link}>Source</a><a href="/rss.xml" class={link}>RSS</a><button id="shortcuts-toggle" type="button">Keyboard shortcuts</button></div>
+        <div>{section === 'home' && <button type="button" id="theme-toggle">Change theme</button>}<a href="mailto:nirmal@dhanawada.org" class={link}>nirmal@dhanawada.org</a><a href="https://github.com/thedhanawada">GitHub</a><a href="https://github.com/thedhanawada/me-plus" target="_blank" rel="noopener noreferrer" class={link}>Source</a><a href="/rss.xml" class={link}>RSS</a><button id="shortcuts-toggle" type="button">Keyboard shortcuts</button></div>
         <p class="footer-disclaimer">© N.R. Dhanawada · The projects and opinions on this site are my own and do not represent my employer or my family.</p>
       </footer>
       </div>
