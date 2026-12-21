@@ -1,5 +1,4 @@
 ---
-import Postmark from '../components/Postmark.astro';
 import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
 import { link } from '../lib/ui';
@@ -72,7 +71,7 @@ const shareImage = new URL('/og.png', Astro.site).href;
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-3 focus:py-2 focus:bg-bg-inverted focus:text-text-inverted font-mono text-sm"
     >Skip to content</a>
     <div class="site-shell">
-      <Postmark />
+      {section !== 'home' && <button id="theme-toggle" class="inner-theme" type="button">Night view</button>}
       {section !== 'home' && (
         <a href="/" class="back-home">
           <svg width="46" height="26" viewBox="0 0 46 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -117,20 +116,15 @@ const shareImage = new URL('/og.png', Astro.site).href;
 </html>
 
 <script>
-  const clock = document.getElementById('sydney-time');
-  const format = new Intl.DateTimeFormat('en-AU', {
-    timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit',
-  });
-  const updateTime = () => { if (clock) clock.textContent = format.format(new Date()); };
-  updateTime();
-  setInterval(updateTime, 15000);
-
   const root = document.documentElement;
   const themeButton = document.getElementById('theme-toggle');
   const syncThemeButton = () => {
     const label = root.classList.contains('dark') ? 'Switch to daytime' : 'Switch to nighttime';
     themeButton?.setAttribute('aria-label', label);
     themeButton?.setAttribute('title', label);
+    if (themeButton?.classList.contains('inner-theme')) {
+      themeButton.textContent = root.classList.contains('dark') ? 'Day view' : 'Night view';
+    }
   };
   syncThemeButton();
 

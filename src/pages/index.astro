@@ -2,22 +2,15 @@
 import Harbour from '../components/Harbour.astro';
 import Plain from '../layouts/Plain.astro';
 import SelectedProjects from '../components/SelectedProjects.astro';
-import { experiences, photos, posts, WATCHLIST_MEDIA } from '../data';
+import { photos, posts, WATCHLIST_MEDIA } from '../data';
 
-const current = experiences.find(e => /present/i.test(e.period));
 const sortedPosts = [...posts].sort((a,b) => b.date.localeCompare(a.date));
 const watching = WATCHLIST_MEDIA.filter(m => m.category === 'current');
 const cloud = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLOUDINARY_CLOUD_NAME;
 ---
 <Plain section="home" wide>
-  <header class="frontispiece">
-    <div class="hello">Hello from Sydney!</div>
-    <h1>N.R. <em>Dhanawada</em></h1>
-    <p>I’m a <a href="/about">solutions architect</a>{current && <> at {current.company}</>}.<br />
-      Outside work, I <a href="/notes">write</a>, <a href="/art">take photographs</a> and <a href="/projects">build things</a>.</p>
-    <Harbour />
-  </header>
-
+  <h1 class="sr-only">N.R. Dhanawada’s Sydney Harbour</h1>
+  <Harbour />
   <div class="notebook">
     <section>
       <h2><a href="/notes">Notes</a></h2>

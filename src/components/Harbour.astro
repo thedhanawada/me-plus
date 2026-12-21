@@ -1,31 +1,116 @@
-<div class="panorama">
-  <div class="harbour" role="img" aria-label="A sailboat crosses Sydney Harbour between the bridge and the Opera House.">
+---
+const places = [
+  { id: 'bridge', href: '/projects', name: 'Things I build', bend: -1 },
+  { id: 'birds', href: '/notes', name: 'Field notes', bend: 1 },
+  { id: 'boat', href: '/about', name: 'That’s me', bend: -1 },
+  { id: 'house', href: '/art', name: 'Photographs', bend: 1 },
+];
+---
+<section class="panorama" aria-label="Explore the harbour">
+  <div class="harbour">
     <canvas width="2172" height="724" aria-hidden="true"></canvas>
+    <button id="theme-toggle" type="button" aria-label="Switch to nighttime"></button>
+  </div>
+  <div class="sky">
+    {places.map(place => (
+      <a class={place.id} href={place.href} data-bend={place.bend}>
+        <span>{place.name}</span>
+        <svg aria-hidden="true"><path class="route-halo"/><path class="line"/></svg>
+        <i aria-hidden="true"></i>
+      </a>
+    ))}
   </div>
   <button id="harbour-motion" type="button" hidden aria-label="Pause harbour animation">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
       <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
       <path class="play" d="M6 3l14 9-14 9z"/>
     </svg>
   </button>
-</div>
+</section>
 
 <style>
-  .panorama { position: relative; }
-  canvas { width: 100%; height: 100%; }
-  button {
-    position: absolute;
-    right: max(12px, 2vw);
-    bottom: max(10px, 1.5vw);
-    padding: 12px;
-    background: #0d1b30bb;
-    color: #fff8e8;
-    border-radius: 50%;
-    border: 1px solid #fff6;
+  .panorama {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    --air: clamp(175px, 16vw, 340px);
+    padding-top: var(--air);
+    background: linear-gradient(#d4e2e5, transparent 43%);
   }
-  button:hover { color: white; background: #0d1b30; }
-  button:focus-visible { outline-color: white; outline-offset: 2px; }
+  :global(.dark) .panorama { background: linear-gradient(#071329, transparent 40%); }
+  .harbour {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3;
+    background: url(/sydney.webp) center / cover;
+    mask-image: linear-gradient(transparent, black 15%);
+  }
+  :global(.dark) .harbour { background-image: url(/sydney-night.webp); }
+  canvas { width: 100%; height: 100%; }
+  #theme-toggle {
+    position: absolute;
+    left: 75%; top: 29%; width: 14%; aspect-ratio: 1;
+    border-radius: 50%; cursor: pointer;
+  }
+  #theme-toggle:hover,#theme-toggle:focus-visible { box-shadow: 0 0 55px #ffb14e99; }
+  .sky { position: absolute; inset: 0; pointer-events: none; }
+  .sky a { color: var(--ink); }
+  .sky span,.sky i {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) rotate(var(--tilt));
+    left: var(--x); top: var(--y);
+  }
+  .sky span {
+    font: 540 clamp(28px,3vw,64px)/1.1 Caveat,cursive;
+    padding: 10px 0;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .sky a:focus-visible span { outline: 2px solid currentColor; outline-offset: 3px; }
+  .sky i {
+    left: var(--target);
+    top: calc(100% - var(--up));
+    width: max(46px, 7vw);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .sky i::after {
+    content: ''; width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid #fff2d7; background: #c44222; box-shadow: 0 0 0 4px #ba301929;
+  }
+  .sky a:is(:hover,:focus-visible) span { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
+  .sky a:is(:hover,:focus-visible) i::after { box-shadow: 0 0 0 8px #f5894955; }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+  .line { stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 3 6; }
+  .route-halo { stroke: rgb(var(--color-bg-primary) / .6); stroke-width: 3; }
+  a:hover .line,a:focus-visible .line { stroke-dasharray: none; }
+  .bridge { --x: 13%; --y: 17%; --tilt: -7deg; --target: 24%; --up: 18vw; }
+  .birds { --x: 40%; --y: 30%; --tilt: 5deg; --target: 51%; --up: 18vw; }
+  .boat { --x: 61%; --y: 12%; --tilt: -6deg; --target: 54%; --up: 7vw; }
+  .house { --x: 86%; --y: 27%; --tilt: -4deg; --target: 84%; --up: 12vw; }
+  .house i { width: max(44px,5vw); }
+  #harbour-motion {
+    position: absolute; right: max(12px, 2vw); bottom: max(10px, 1.5vw);
+    padding: 13px; background: #0d1b3099; color: #fff8e8;
+    border-radius: 50%; border: 1px solid #fff6;
+  }
+  #harbour-motion:hover { color: white; background: #0d1b30; }
+  #harbour-motion:focus-visible { outline-color: white; outline-offset: 2px; }
   button:not(.paused) .play,button.paused .pause { display: none; }
+  @media (max-width: 700px) {
+    .panorama { --air: clamp(265px, 36svh, 360px); }
+    .harbour { width: 145%; margin-left: -26%; }
+    .sky span { font-size: clamp(23px,6.4vw,32px); }
+    .bridge { --x: 22%; --y: 18%; --target: 10%; --up: 26vw; }
+    .birds { --x: 33%; --y: 44%; --target: 46%; --up: 26vw; }
+    .boat { --x: 60%; --y: 29%; --target: 52%; --up: 10vw; }
+    .house { --x: 76%; --y: 12%; --target: 90%; --up: 16vw; }
+    #harbour-motion { left: 8px; right: auto; bottom: 6px; }
+  }
 </style>
 
 <script>
@@ -33,4 +118,20 @@
   const canvas = document.querySelector<HTMLCanvasElement>('.harbour canvas');
   const button = document.querySelector<HTMLButtonElement>('#harbour-motion');
   if (canvas && button) animateHarbour(canvas, button);
+
+  // Trace each route between the responsive handwriting and its landmark.
+  const sky = document.querySelector<HTMLElement>('.sky')!;
+  function trace() {
+    for (const link of sky.querySelectorAll<HTMLAnchorElement>('a')) {
+      const label = link.querySelector('span')!;
+      const target = link.querySelector('i')!;
+      const x = label.offsetLeft, y = label.offsetTop + label.offsetHeight / 2;
+      const dx = target.offsetLeft - x, dy = target.offsetTop - y;
+      const bend = Number(link.dataset.bend) * Math.min(100, dy * .34);
+      const route = `M${x} ${y} c${bend} ${dy * .32} ${dx - bend} ${dy * .66} ${dx} ${dy}`;
+      link.querySelectorAll('path').forEach(path => path.setAttribute('d', route));
+    }
+  }
+  new ResizeObserver(trace).observe(sky);
+  document.fonts.ready.then(trace);
 </script>
