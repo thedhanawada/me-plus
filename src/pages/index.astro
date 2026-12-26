@@ -3,13 +3,13 @@ import Layout from '../layouts/Layout.astro';
 import Print from '../components/Print.astro';
 import { photos } from '../data';
 import { NAV } from '../lib/ui';
-import { cloud, photoBase, brushSets } from '../lib/photos';
+import { cloud, brushSets } from '../lib/photos';
 
 if (!cloud) console.warn('[home] VITE_CLOUDINARY_CLOUD_NAME is not set; the home page shows a blank sheet.');
 
 // Every photograph can be printed here; the page starts with the first favourite.
+// The script that coats the sheets carries the same list (src/scripts/exposure.ts).
 const first = photos[0];
-const sheets = photos.map((p) => ({ id: p.id, w: p.width, h: p.height, alt: p.alt }));
 ---
 
 <Layout section="home" photos>
@@ -34,7 +34,7 @@ const sheets = photos.map((p) => ({ id: p.id, w: p.width, h: p.height, alt: p.al
       <figure
         class="exposure"
         style={`--ar:${(first.width / first.height).toFixed(4)}`}
-        data-base={photoBase}
+        data-cloud={cloud}
         data-brushes={JSON.stringify(brushSets)}
       >
         <div class="exposure__sheet">
@@ -55,7 +55,6 @@ const sheets = photos.map((p) => ({ id: p.id, w: p.width, h: p.height, alt: p.al
             <button type="button" class="link" data-keep hidden>Keep this print</button>
           </p>
         </figcaption>
-        <script type="application/json" id="sheets" set:html={JSON.stringify(sheets).replace(/</g, '\\u003c')} />
       </figure>
     ) : (
       <div class="exposure" style="--ar:0.8">

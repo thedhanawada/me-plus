@@ -8,6 +8,8 @@
 // The page already holds the finished print as plain HTML and CSS. This file draws
 // over it. Without WebGL, or for a reader who asks for less motion, the plain print
 // stays and the only thing this file does is change the photograph.
+import { photos } from '../data/photos';
+import { photoAddress } from '../lib/cloudinary';
 import { PRINT_RAMP, BLUEPRINT_RAMP } from '../lib/tones';
 
 interface Sheet { id: string; w: number; h: number; alt: string }
@@ -148,10 +150,13 @@ function start(figure: HTMLElement) {
   const keep = figure.querySelector<HTMLButtonElement>('[data-keep]');
   if (!print || !img || !canvas || !status || !actions || !again || !keep) return;
 
-  const sheets: Sheet[] = JSON.parse(document.getElementById('sheets')?.textContent ?? '[]');
+  // The photographs are known when the site is built, so the list comes with this file and is
+  // not read back out of the page. The page only names the account that holds them, and that
+  // name is escaped before it goes anywhere near an address.
+  const sheets: Sheet[] = photos.map((p) => ({ id: p.id, w: p.width, h: p.height, alt: p.alt }));
   const brushes: Record<string, string[]> = JSON.parse(figure.dataset.brushes ?? '{}');
-  const base = figure.dataset.base ?? '';
-  if (!sheets.length) return;
+  const cloud = encodeURIComponent(figure.dataset.cloud ?? '');
+  if (!sheets.length || !cloud) return;
 
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -192,7 +197,7 @@ function start(figure: HTMLElement) {
     img.width = sheet.w;
     img.height = sheet.h;
     img.alt = sheet.alt;
-    img.src = base.replace('{w}', String(widthFor(sheet))) + sheet.id;
+    img.src = photoAddress(cloud, sheet.id, widthFor(sheet));
   };
 
   actions.hidden = false;

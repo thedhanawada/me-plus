@@ -1,14 +1,11 @@
 import type { Photo } from '../data/photos';
+import { photoAddress } from './cloudinary';
 
 // Build-time only. Photographs live on Cloudinary; without a cloud name the pages say so.
 export const cloud: string | undefined =
   import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLOUDINARY_CLOUD_NAME;
 
-/** Everything before the photo id, with the width left as a `{w}` placeholder for the browser to fill in. */
-export const photoBase = `https://res.cloudinary.com/${cloud}/image/upload/w_{w},q_auto,f_auto/`;
-
-export const photoUrl = (photo: Pick<Photo, 'id'>, width: number) =>
-  photoBase.replace('{w}', String(width)) + photo.id;
+export const photoUrl = (photo: Pick<Photo, 'id'>, width: number) => photoAddress(String(cloud), photo.id, width);
 
 /** Candidate widths for the browser to choose from, never wider than the original. */
 export const photoSrcset = (photo: Photo, widths: number[]) => {
