@@ -1,0 +1,29 @@
+---
+// The filters that turn any photograph into a cyanotype in the browser.
+// Each takes the picture to grey, then maps grey onto a ramp of blues (lib/tones.ts).
+// The rule that applies them is in the layout's inline <style>, because a url(#...)
+// reference has to be resolved against the page, not against a stylesheet.
+import { PRINT_RAMP, BLUEPRINT_RAMP, table } from '../lib/tones';
+
+const GREY = '.2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0';
+const filters = [
+  { id: 'cy-print', ramp: PRINT_RAMP },
+  { id: 'cy-blue', ramp: BLUEPRINT_RAMP },
+];
+---
+<svg class="tones" width="0" height="0" aria-hidden="true" focusable="false">
+  {filters.map(({ id, ramp }) => (
+    <filter id={id} color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="matrix" values={GREY} />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues={table(ramp, 0)} />
+        <feFuncG type="table" tableValues={table(ramp, 1)} />
+        <feFuncB type="table" tableValues={table(ramp, 2)} />
+      </feComponentTransfer>
+    </filter>
+  ))}
+</svg>
+
+<style>
+  .tones { position: absolute; overflow: hidden; }
+</style>

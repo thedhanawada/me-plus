@@ -1,26 +1,32 @@
-// Shared styling for inline text links.
-export const link = 'text-link';
+// Shared class for inline text links.
+export const link = 'link';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// The site's pages, in the order they appear in the navigation.
+// The number keys 2 to 6 follow the same order (1 is home).
+export const NAV = [
+  { href: '/art', label: 'Photographs', section: 'photographs' },
+  { href: '/notes', label: 'Notes', section: 'notes' },
+  { href: '/projects', label: 'Projects', section: 'projects' },
+  { href: '/about', label: 'About', section: 'about' },
+  { href: '/tv', label: 'After hours', section: 'after-hours' },
+] as const;
 
-// "2016.10 - 2020.02" → "2016–20", "2021.07 - 2021.10" → "2021", "2022.02 - Present" → "2022–"
-export const years = (period: string) => {
-  const [start, end] = period.split(/\s+-\s+/);
-  const from = start.slice(0, 4);
-  if (/present/i.test(end)) return `${from}–`;
-  const to = end.slice(0, 4);
-  return from === to ? from : `${from}–${to.slice(2)}`;
-};
+export type Section = 'home' | (typeof NAV)[number]['section'];
 
-// "2020 - 2021" → "2020–21"
-export const yearRange = (period: string) => period.replace(/\s+-\s+\d\d(\d\d)$/, '–$1');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-// "2022.02 - Present" → "Feb 2022 – present"
+// "2022.02 - Present" → "Feb 2022 - present"
 export const monthRange = (period: string) => {
   const month = (ym: string) => {
     const [y, m] = ym.split('.');
-    return m ? `${MONTHS[Number(m) - 1]} ${y}` : y;
+    return m ? `${MONTHS[Number(m) - 1].slice(0, 3)} ${y}` : y;
   };
   const [start, end] = period.split(/\s+-\s+/);
-  return `${month(start)} – ${/present/i.test(end) ? 'present' : month(end)}`;
+  return `${month(start)} - ${/present/i.test(end) ? 'present' : month(end)}`;
+};
+
+// "2026-02-15" → "15 February 2026"
+export const longDate = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 };

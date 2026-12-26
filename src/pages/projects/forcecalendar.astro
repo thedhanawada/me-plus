@@ -1,17 +1,45 @@
 ---
-import Plain from '../../layouts/Plain.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import H2 from '../../components/H2.astro';
+import Layout from '../../layouts/Layout.astro';
 import Ext from '../../components/Ext.astro';
-import { link } from '../../lib/ui';
 import { featuredProject as project } from '../../data/projects';
 ---
-<Plain section="projects" title={project.name} description={project.tagline}>
-  <PageHeader title={project.name} />
-  <p class="mb-5">A calendar engine and UI library for Salesforce, written in JavaScript with no dependencies.</p>
-  <p>It handles RFC 5545 recurrence, timezones, conflict detection, search, and ICS import and export. The interface provides month, week, day, and list views as Web Components.</p>
-  <H2>Packages</H2>
-  <ul class="space-y-5">{project.packages.map(pkg => <li><Ext href={`https://www.npmjs.com/package/${pkg.name}`}>{pkg.name}</Ext><p class="mt-1 text-text-secondary">{pkg.summary}</p></li>)}</ul>
-  <p class="mt-8"><Ext href={project.links.github}>Source on GitHub</Ext></p>
-  <p class="mt-12"><a href="/projects" class={link}>← Projects</a></p>
-</Plain>
+
+<Layout section="projects" title={project.name} description={project.tagline}>
+  <article class="shell page">
+    <p class="label back"><a href="/projects"><span class="arrow" aria-hidden="true">←</span> Projects</a></p>
+
+    <header class="page-head">
+      <h1 class="title">{project.name}</h1>
+      <p class="lede">A calendar engine and UI library for Salesforce, written in JavaScript with no dependencies.</p>
+      <p class="measure does">It handles RFC 5545 recurrence, timezones, conflict detection, search, and ICS import and export. The interface provides month, week, day, and list views as Web Components.</p>
+    </header>
+
+    <section class="rail">
+      <h2 class="label">Packages</h2>
+      <ul class="packages">
+        {project.packages.map((pkg) => (
+          <li>
+            <Ext href={`https://www.npmjs.com/package/${pkg.name}`}><code>{pkg.name}</code></Ext>
+            <p class="quiet">{pkg.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="rail">
+      <h2 class="label">Source</h2>
+      <p><Ext href={project.links.github}>Source on GitHub</Ext></p>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .back { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); color: var(--ink-2); }
+  .back a { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
+  .back a:hover { color: var(--hover-ink); text-decoration: underline; text-underline-offset: 0.4em; }
+  .lede { max-width: 30ch; }
+  .does { margin-top: 1.4rem; }
+  .packages { display: grid; gap: 1.3rem; }
+  .packages code { font-family: var(--mono); font-size: 0.86em; }
+  .packages p { margin-top: 0.2rem; }
+</style>

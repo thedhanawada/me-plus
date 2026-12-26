@@ -1,124 +1,162 @@
 ---
-import PageHeader from '../components/PageHeader.astro';
-import Plain from '../layouts/Plain.astro';
+import Layout from '../layouts/Layout.astro';
+import Print from '../components/Print.astro';
 import { photos, type Photo } from '../data';
+import { cloud, photoUrl } from '../lib/photos';
 
-const cloud = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ?? process.env.VITE_CLOUDINARY_CLOUD_NAME;
 if (!cloud) console.warn('[art] VITE_CLOUDINARY_CLOUD_NAME is not set; the photos page will say so.');
 
-const url = (p: Photo, width: number) =>
-  `https://res.cloudinary.com/${cloud}/image/upload/w_${width},q_auto,f_auto/${p.id}`;
+const favourites = photos.filter((p) => p.favorite);
+const collection = photos.filter((p) => !p.favorite);
+const ratio = (p: Photo) => (p.width / p.height).toFixed(4);
 
-// Let the browser pick a thumbnail close to its displayed width. Capped at 600 px,
-// the size every thumbnail used to be, so no screen downloads more than before.
-const srcset = (p: Photo, widths: number[]) => widths.map((w) => `${url(p, w)} ${w}w`).join(', ');
-// The contact sheet is three columns on desktop and two on small screens.
-const SIZES = '(min-width: 1100px) 360px, (min-width: 761px) 30vw, 46vw';
+// Roughly how wide a print in the collection is shown. Its rows are about this tall, in px.
+// On a phone a wide photograph fills its row and upright ones sit two abreast.
+const sizes = (p: Photo) => {
+  const shape = p.width / p.height;
+  return `(min-width: 48rem) ${Math.round(shape * 330)}px, (min-width: 36rem) ${Math.round(shape * 260)}px, ${shape >= 0.95 ? 90 : 45}vw`;
+};
+
+// The favourites share one row in proportion to their shapes, and on a phone each takes the
+// full width. The numbers follow the page: 73.75rem at its widest, 5vw margins, 2.6vw gaps.
+const shapes = favourites.reduce((sum, p) => sum + p.width / p.height, 0);
+const firstSizes = (p: Photo) => {
+  const share = p.width / p.height / shapes;
+  const gaps = favourites.length - 1;
+  return `(min-width: 82rem) ${Math.round(share * (1180 - gaps * 36))}px, (min-width: 36rem) ${(share * (90 - gaps * 2.6)).toFixed(1)}vw, 90vw`;
+};
 ---
 
-<Plain section="photos" title="Photographs" description="A collection of photographs." wide>
-  <div class="gallery-head"><PageHeader title="Photographs" /><span class="gallery-count">{photos.length} photographs</span></div>
-  {cloud ? <p class="text-sm text-text-muted">Click a photograph to enlarge it. Use the arrow keys or swipe to move between photographs.</p> : <p>Photographs are temporarily unavailable.</p>}
+<Layout section="photographs" title="Photographs" description="A collection of photographs." photos>
+  <div class="shell page">
+    <header class="page-head">
+      <h1 class="title">Photographs</h1>
+      <p class="lede">A drummer, a street full of people, a glimpse of elephants from under a canopy.</p>
+      {cloud && (
+        <p class="meta how">
+          Each one is printed here in blue. Open it to see the photograph as it was taken. The arrow keys or a swipe move between them.
+        </p>
+      )}
+    </header>
 
-  {cloud && (
-    <Fragment>
-      <div class="photo-grid">
-        {photos.map((p, i) => (
-          <button class="photo block w-full" data-full={url(p, 1600)} data-alt={p.alt} title={p.alt} aria-label={`View photo: ${p.alt}`}>
-            <img src={url(p, 600)} srcset={srcset(p, [300, 600])} sizes={SIZES} alt={p.alt} width={p.width} height={p.height} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} class="w-full h-auto" />
-          </button>
-        ))}
+    {cloud ? (
+      <Fragment>
+        <ul class="wall wall--first" style={`--cols:${favourites.map((p) => `${ratio(p)}fr`).join(' ')}`}>
+          {favourites.map((p, i) => (
+            <li style={`--ar:${ratio(p)}`}>
+              <a href={photoUrl(p, 1600)} data-ar={ratio(p)}>
+                <Print photo={p} index={i} sizes={firstSizes(p)} widths={[480, 720, 960, 1280]} eager={i === 0} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="wall">
+          {collection.map((p, i) => (
+            <li style={`--ar:${ratio(p)}`}>
+              <a href={photoUrl(p, 1600)} data-ar={ratio(p)}>
+                <Print photo={p} index={i} sizes={sizes(p)} widths={[300, 480, 600, 900]} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ) : (
+      <p>Photographs are temporarily unavailable.</p>
+    )}
+  </div>
+
+  <!-- The photograph as it was taken. It opens as the print and clears. -->
+  <dialog id="viewer" class="viewer" aria-label="Photograph">
+    <div class="viewer__stage">
+      <div class="viewer__frame">
+        <img class="viewer__taken" alt="" />
+        <img class="viewer__printed tone" alt="" aria-hidden="true" />
       </div>
-    </Fragment>
-  )}
-
-  <!-- Full-screen viewer. Always black, whatever the theme. -->
-  <dialog
-    id="viewer"
-    aria-label="Photo viewer"
-    class="fixed inset-0 m-0 p-0 w-screen h-[100dvh] max-w-none max-h-none bg-black text-white/80 font-mono text-sm backdrop:bg-black"
-  >
-    <div class="absolute top-0 inset-x-0 flex justify-between p-4 z-10">
-      <span id="viewer-count" aria-live="polite"></span>
-      <button id="viewer-close" class="hover:text-white underline underline-offset-2">close (esc)</button>
     </div>
-    <div id="viewer-stage" class="absolute inset-0 flex items-center justify-center pt-14 pb-24 px-2">
-      <img id="viewer-img" alt="" class="max-w-[90vw] max-h-full object-contain transition-opacity duration-200" />
+    <div class="viewer__foot">
+      <button type="button" class="link" data-prev><span class="arrow" aria-hidden="true">←</span> Previous</button>
+      <p class="viewer__caption" data-caption></p>
+      <button type="button" class="link" data-next>Next <span class="arrow" aria-hidden="true">→</span></button>
     </div>
-    <div class="absolute bottom-0 inset-x-0 flex justify-between items-center gap-4 p-4 z-10 bg-black/80">
-      <button id="viewer-prev" class="hover:text-white underline underline-offset-2 shrink-0">← prev</button>
-      <span id="viewer-caption" class="text-xs text-white/70 text-center"></span>
-      <button id="viewer-next" class="hover:text-white underline underline-offset-2 shrink-0">next →</button>
-    </div>
+    <button type="button" class="viewer__close link" data-close autofocus>Close</button>
+    <p class="sr-only" aria-live="polite" data-count></p>
   </dialog>
-</Plain>
+</Layout>
 
 <script>
-  const tiles = [...document.querySelectorAll<HTMLButtonElement>('button.photo')];
-  const viewer = document.getElementById('viewer') as HTMLDialogElement;
-  const img = document.getElementById('viewer-img') as HTMLImageElement;
-  const count = document.getElementById('viewer-count')!;
-  const caption = document.getElementById('viewer-caption')!;
-  let current = 0;
-  let opener: HTMLButtonElement | undefined;
-
-  const preload = (i: number) => {
-    const t = tiles[(i + tiles.length) % tiles.length];
-    if (t) new Image().src = t.dataset.full!;
-  };
-
-  const show = (i: number) => {
-    current = (i + tiles.length) % tiles.length;
-    const t = tiles[current];
-    img.style.opacity = '0';
-    img.onload = () => { img.style.opacity = '1'; };
-    img.onerror = () => { img.style.opacity = '1'; caption.textContent = `This image could not load. ${t.dataset.alt ?? ''}`; };
-    img.src = t.dataset.full!;
-    img.alt = t.dataset.alt ?? '';
-    caption.textContent = t.dataset.alt ?? '';
-    count.textContent = `${current + 1} / ${tiles.length}`;
-    preload(current + 1);
-    preload(current - 1);
-  };
-
-  tiles.forEach((t, i) =>
-    t.addEventListener('click', () => {
-      opener = t;
-      show(i);
-      document.body.style.overflow = 'hidden';
-      viewer.showModal();
-    })
-  );
-
-  viewer.addEventListener('close', () => {
-    document.body.style.overflow = '';
-    opener?.focus();
-  });
-
-  document.getElementById('viewer-close')!.addEventListener('click', () => viewer.close());
-  document.getElementById('viewer-prev')!.addEventListener('click', () => show(current - 1));
-  document.getElementById('viewer-next')!.addEventListener('click', () => show(current + 1));
-
-  // Clicking the black space around the photo closes it
-  document.getElementById('viewer-stage')!.addEventListener('click', (e) => {
-    if (e.target !== img) viewer.close();
-  });
-
-  viewer.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
-  });
-
-  // Swipe left/right on touch screens
-  let startX = 0;
-  let startY = 0;
-  viewer.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  viewer.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
-  });
+  import '../scripts/viewer';
 </script>
+
+<style>
+  .how { max-width: 34rem; margin-top: 1.4rem; }
+
+  /* Rows of prints, each row as wide as the page. A print's share of its row follows its shape. */
+  .wall {
+    --row: 16.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.1rem, 2.6vw, 2.25rem);
+  }
+  .wall + .wall { margin-top: clamp(1.1rem, 2.6vw, 2.25rem); }
+  .wall li { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; }
+  /* Keeps the prints in a short last row from stretching to fill it. */
+  .wall::after { content: ''; flex: 1000 1 0; }
+  .wall a { display: block; }
+  .wall a:active { translate: 0 1px; }
+
+  /* The favourites share one row, each column as wide as its photograph is. */
+  .wall--first { display: grid; grid-template-columns: var(--cols); align-items: start; }
+  .wall--first::after { content: none; }
+
+  @media (max-width: 47.99rem) {
+    .wall { --row: 10rem; }
+  }
+  @media (max-width: 35.99rem) {
+    .wall--first { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .viewer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--grain) 0 0 / var(--grain-size), var(--paper); /* the same sheet as the page */
+    overflow: hidden;
+  }
+  .viewer::backdrop { background: var(--paper); }
+  .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .viewer__stage { display: grid; place-items: center; min-height: 0; padding: 3.75rem var(--gutter) 0.5rem; }
+  .viewer__frame {
+    position: relative;
+    width: min(100%, calc((100dvh - 9.5rem) * var(--ar, 1)));
+    aspect-ratio: var(--ar, 1);
+  }
+  .viewer__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .viewer__taken { opacity: 0; }
+  .viewer__frame.has-arrived .viewer__taken { opacity: 1; }
+  .viewer__printed { transition: opacity 1.2s ease 0.35s; }
+  .viewer__frame.is-clear .viewer__printed { opacity: 0; }
+  .viewer__foot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem 1.5rem;
+    padding: 0.6rem var(--gutter) 1.1rem;
+    font-size: 1rem;
+  }
+  .viewer__foot button { padding-block: 0.6rem; white-space: nowrap; }
+  .viewer__caption { padding-top: 0.6rem; text-align: center; color: var(--ink-2); }
+  .viewer__close { position: absolute; top: 0.6rem; right: var(--gutter); padding-block: 0.6rem; font-size: 1rem; }
+
+  @media (max-width: 35.99rem) {
+    .viewer__foot { grid-template-columns: 1fr 1fr; }
+    .viewer__caption { grid-column: 1 / -1; grid-row: 1; padding-top: 0; text-align: left; font-size: 0.9375rem; }
+    .viewer__foot [data-prev] { justify-self: start; }
+    .viewer__foot [data-next] { justify-self: end; }
+  }
+</style>

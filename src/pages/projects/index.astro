@@ -1,48 +1,114 @@
 ---
-import Plain from '../../layouts/Plain.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import H2 from '../../components/H2.astro';
+import Layout from '../../layouts/Layout.astro';
 import Ext from '../../components/Ext.astro';
-import SelectedProjects from '../../components/SelectedProjects.astro';
-import { contributions, archivedProjects } from '../../data/projects';
-
+import { products, featuredProject, contributions, archivedProjects } from '../../data/projects';
 ---
 
-<Plain section="projects" title="Projects" description="Projects and open-source contributions by N.R. Dhanawada.">
-  <PageHeader title="Projects" />
-  <SelectedProjects />
+<Layout section="projects" title="Projects" description="Projects and open-source contributions by N.R. Dhanawada.">
+  <div class="shell page">
+    <header class="page-head">
+      <h1 class="title">Projects</h1>
+    </header>
 
-  <H2 id="contributions">Contributions</H2>
-  <ul class="space-y-6">
-    {contributions.map((contribution) => (
-      <li>
-        <Ext href={contribution.url}>{contribution.title}</Ext>
-        <p class="row-meta">{contribution.org}/{contribution.repo}</p>
-      </li>
-    ))}
-  </ul>
-
-  <H2 id="archive">Earlier projects</H2>
-  <ul class="space-y-7">
-    {archivedProjects.map((project) => {
-      const projectLinks = [
-        ['Website', project.links.live],
-        ['GitHub', project.links.github],
-        ['npm', project.links.npm],
-        ['Firefox', project.links.firefox],
-      ].filter((item): item is [string, string] => Boolean(item[1]));
-      return (
+    <ul class="selected">
+      {products.map((product) => (
         <li>
-          <h3 class="font-semibold text-text-primary">{project.title} </h3>
-          <p class="mt-2 text-text-secondary">{project.description}</p>
-          <p class="mt-2 text-sm">
-            {projectLinks.map(([label, href], index) => (
-              <Fragment>{index > 0 && ' · '}<Ext href={href}>{label}</Ext></Fragment>
-            ))}
-          </p>
+          <h2>
+            <a href={product.url} target="_blank" rel="noopener noreferrer">
+              {product.name}<span class="arrow arrow--out" aria-hidden="true">→</span>
+            </a>
+          </h2>
+          <div class="stack">
+            <p>{product.tagline}</p>
+            <p class="quiet">{product.description}</p>
+          </div>
         </li>
-      );
-    })}
-  </ul>
+      ))}
+      <li>
+        <h2>
+          <a href="/projects/forcecalendar">
+            {featuredProject.name}<span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </h2>
+        <div class="stack">
+          <p>{featuredProject.tagline}</p>
+        </div>
+      </li>
+    </ul>
 
-</Plain>
+    <section class="rail" id="contributions">
+      <h2 class="label">Contributions</h2>
+      <ul class="rows">
+        {contributions.map((contribution) => (
+          <li>
+            <Ext href={contribution.url}>{contribution.title}</Ext>
+            <p class="meta">{contribution.org}/{contribution.repo}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="rail" id="archive">
+      <h2 class="label">Earlier projects</h2>
+      <ul class="rows rows--pair">
+        {archivedProjects.map((project) => {
+          const projectLinks = [
+            ['Website', project.links.live],
+            ['GitHub', project.links.github],
+            ['npm', project.links.npm],
+            ['Firefox', project.links.firefox],
+          ].filter((item): item is [string, string] => Boolean(item[1]));
+          return (
+            <li>
+              <h3>{project.title}</h3>
+              <p class="quiet">{project.description}</p>
+              <p class="links">
+                {projectLinks.map(([label, href]) => <Ext href={href}>{label}</Ext>)}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  /* The two projects that matter now, at reading size from across the room. */
+  .selected { margin-bottom: clamp(1rem, 3vw, 2rem); }
+  .selected li {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 0.9rem var(--gap);
+    padding-block: clamp(1.75rem, 4.5vw, 3rem);
+    border-top: 1px solid var(--line);
+  }
+  .selected h2 {
+    font-size: clamp(1.9rem, 1.35rem + 2.4vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.026em;
+  }
+  .selected h2 a {
+    text-decoration: none;
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 86% / 0 0.36em;
+    transition: background-size 0.4s var(--ease), color 0.2s;
+  }
+  .selected h2 a:hover { color: var(--hover-ink); background-size: 100% 0.36em; }
+  .selected .arrow { margin-left: 0.3em; font-size: 0.6em; color: var(--ink-3); transition: translate 0.3s var(--ease), color 0.2s; }
+  .selected a:hover .arrow { color: inherit; translate: 0.15em 0; }
+  .selected a:hover .arrow--out { translate: 0.12em -0.12em; }
+  .selected .stack { padding-top: 0.55em; }
+
+  .rows { display: grid; gap: 1.4rem; }
+  .rows--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.9rem var(--gap); }
+  .rows h3 { font-weight: 600; }
+  .rows .meta { margin-top: 0.15rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 0.35rem; font-size: 1rem; }
+
+  @media (max-width: 47.99rem) {
+    .selected li { grid-template-columns: minmax(0, 1fr); }
+    .selected .stack { padding-top: 0; }
+    .rows--pair { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

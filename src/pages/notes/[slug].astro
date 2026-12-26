@@ -1,8 +1,8 @@
 ---
 import type { MarkdownInstance } from 'astro';
-import Plain from '../../layouts/Plain.astro';
-import { link } from '../../lib/ui';
+import Layout from '../../layouts/Layout.astro';
 import { posts } from '../../data';
+import { longDate } from '../../lib/ui';
 
 // One page per entry in data/posts.ts; the body is src/content/posts/<slug>.md
 const files = import.meta.glob<MarkdownInstance<Record<string, unknown>>>('../../content/posts/*.md', { eager: true });
@@ -14,17 +14,38 @@ export function getStaticPaths() {
 const { post } = Astro.props;
 const file = files[`../../content/posts/${post.slug}.md`];
 if (!file) throw new Error(`No markdown file for post "${post.slug}"`);
-const { Content, getHeadings } = file;
-const headings = getHeadings().filter((h) => h.depth === 2);
+const { Content } = file;
 const other = posts.find((p) => p.slug !== post.slug);
 ---
 
-<Plain section="notes" title={post.title} description={post.summary}>
-  <p class="text-sm mb-8"><a href="/notes" class={link}>← all notes</a></p>
+<Layout section="notes" title={post.title} description={post.summary}>
+  <article class="shell page">
+    <p class="label back"><a href="/notes"><span class="arrow" aria-hidden="true">←</span> Notes</a></p>
 
-  <h1 class="article-title">{post.title}</h1><p class="article-summary">{post.summary}</p>
-  <p class="article-meta"><time datetime={post.date}>{post.date}</time></p>
-  <details class="article-contents"><summary>Contents</summary><nav class="aside-nav" aria-label="Article contents">{headings.map(h => <a href={`#${h.slug}`} class={link}>{h.text}</a>)}</nav></details>
-  <article class="prose-note mt-10 pt-6 border-t border-border-primary"><Content /></article>
-  {other && <div class="mt-12 pt-6 border-t border-border-primary"><a href={`/notes/${other.slug}`} class={link}>{other.title}</a></div>}
-</Plain>
+    <header class="page-head">
+      <h1 class="title essay-title">{post.title}</h1>
+      <p class="lede essay-lede">{post.summary}</p>
+    </header>
+
+    <div class="rail">
+      <p class="label"><time datetime={post.date}>{longDate(post.date)}</time></p>
+      <div class="prose"><Content /></div>
+    </div>
+
+    {other && (
+      <div class="rail">
+        <p class="label">Also</p>
+        <p class="next"><a href={`/notes/${other.slug}`} class="link">{other.title}</a></p>
+      </div>
+    )}
+  </article>
+</Layout>
+
+<style>
+  .back { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); color: var(--ink-2); }
+  .back a { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
+  .back a:hover { color: var(--hover-ink); text-decoration: underline; text-underline-offset: 0.4em; }
+  .essay-title { max-width: 16ch; }
+  .essay-lede { max-width: 30ch; }
+  .next { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.625rem); line-height: 1.3; }
+</style>

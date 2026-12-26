@@ -1,73 +1,159 @@
 ---
-import Plain from '../layouts/Plain.astro';
-import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
 import Ext from '../components/Ext.astro';
-import H2 from '../components/H2.astro';
-import { link, monthRange } from '../lib/ui';
-import { education, experiences, publications } from '../data';
+import Print from '../components/Print.astro';
+import { monthRange } from '../lib/ui';
+import { cloud } from '../lib/photos';
+import { education, experiences, publications, photos } from '../data';
 
-const SECTIONS = [
-  { id: 'work', label: 'Work' },
-  { id: 'education', label: 'Education' },
-  { id: 'publications', label: 'Publications' },
-];
+// The street full of people.
+const picture = photos[1];
 ---
 
-<Plain section="about" title="About" description="Work, education, and publications.">
-  <PageHeader title="About" />
-  <p>
-    I’m N.R. Dhanawada, a solutions architect at MTC FutureReady in Sydney, a non-profit that delivers employment and skills programs like Workforce
-    Australia, SEE and SEA across Australia. My work covers technology architecture across the organisation: data platforms,
-    integrations, reporting, CRM and internal tools. Salesforce is one of the platforms I work with.
-  </p>
-
-  <p class="mt-4">Mostly, I find why something is broken and fix it properly instead of patching the symptom.</p>
-
-  <nav class="page-links" aria-label="On this page">{SECTIONS.map(s => <a href={`#${s.id}`} class={link}>{s.label}</a>)}</nav>
-
-  <H2 id="work">Work</H2>
-  {experiences.map((exp) => (
-    <section class="career-entry">
-      <h3 class="text-text-primary">
-        <span class="font-bold">{exp.title}</span>,{' '}
-        {exp.companyUrl ? <Ext href={exp.companyUrl}>{exp.company}</Ext> : exp.company}
-      </h3>
-      <p class="text-sm text-text-muted">
-        {exp.location} · {monthRange(exp.period)}{exp.award && ` · ${exp.award}`}
-      </p>
-      {exp.highlights.map((h) => (
-        <p class="mt-3"><span class="text-text-primary">{h.title}.</span> {h.description}</p>
-      ))}
-    </section>
-  ))}
-
-  <H2 id="education">Education</H2>
-  {education.map((edu) => (
-    <section class="career-entry">
-      <h3 class="text-text-primary">
-        <span class="font-bold">{edu.degree}, {edu.program}</span>
-        <br />
-        {edu.universityUrl ? <Ext href={edu.universityUrl}>{edu.university}</Ext> : edu.university}
-      </h3>
-      <p class="text-sm text-text-muted">{edu.location} · {edu.period.replace(' - ', '–')}</p>
-      {edu.achievements && edu.achievements.length > 0 && (
-        <ul class="mt-3 list-disc pl-6 marker:text-text-muted">
-          {edu.achievements.map((a) => <li>{a}</li>)}
-        </ul>
+<Layout section="about" title="About" description="Work, education, and publications." photos={Boolean(cloud)}>
+  <div class="shell page">
+    <div class="intro">
+      <div>
+        <h1 class="title">About</h1>
+        <div class="bio stack">
+          <p>
+            I’m N.R. Dhanawada, a solutions architect at MTC FutureReady in Sydney, a non-profit that delivers employment and skills programs like Workforce
+            Australia, SEE and SEA across Australia. My work covers technology architecture across the organisation: data platforms,
+            integrations, reporting, CRM and internal tools. Salesforce is one of the platforms I work with.
+          </p>
+          <p>Mostly, I find why something is broken and fix it properly instead of patching the symptom.</p>
+        </div>
+      </div>
+      {cloud && picture && (
+        <a href="/art" class="intro__print">
+          <Print photo={picture} index={1} sizes="(min-width: 82rem) 29rem, (min-width: 48rem) 36vw, 90vw" widths={[480, 720, 960]} eager />
+        </a>
       )}
-      {edu.courses.length > 0 && <p class="mt-3">Courses: {edu.courses.join(', ')}.</p>}
-    </section>
-  ))}
+    </div>
 
-  <H2 id="publications">Publications</H2>
-  {publications.map((pub) => (
-    <section class="career-entry">
-      <h3><Ext href={pub.link}>{pub.title}</Ext></h3>
-      <p class="mt-1">{pub.authors.join(', ')}.</p>
-      <p class="text-sm text-text-muted">
-        {pub.conference}. {pub.date}, article {pub.articleNo}, pp. {pub.pages}.
-      </p>
+    <section class="rail" id="work">
+      <h2 class="label">Work</h2>
+      <ol class="entries">
+        {experiences.map((exp) => (
+          <li>
+            <div class="entry">
+              <h3>{exp.title}</h3>
+              <p>{exp.companyUrl ? <Ext href={exp.companyUrl}>{exp.company}</Ext> : exp.company}, {exp.location}</p>
+              <p class="meta">{monthRange(exp.period)}</p>
+            </div>
+            <details class="more">
+              <summary>Details<span class="sr-only">: {exp.title}, {exp.company}</span></summary>
+              <div class="stack detail">
+                {exp.highlights.map((h) => (
+                  <p><strong>{h.title}.</strong> {h.description}</p>
+                ))}
+                {exp.award && <p class="quiet">{exp.award}</p>}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
     </section>
-  ))}
 
-</Plain>
+    <section class="rail" id="education">
+      <h2 class="label">Education</h2>
+      <ol class="entries">
+        {education.map((edu) => (
+          <li>
+            <div class="entry">
+              <h3>{edu.degree}, {edu.program}</h3>
+              <p>{edu.universityUrl ? <Ext href={edu.universityUrl}>{edu.university}</Ext> : edu.university}, {edu.location}</p>
+              <p class="meta">{edu.period}</p>
+            </div>
+            {((edu.achievements && edu.achievements.length > 0) || edu.courses.length > 0) && (
+              <details class="more">
+                <summary>Details<span class="sr-only">: {edu.degree}, {edu.university}</span></summary>
+                <div class="stack detail">
+                  {edu.achievements && edu.achievements.length > 0 && (
+                    <ul>
+                      {edu.achievements.map((a) => <li>{a}</li>)}
+                    </ul>
+                  )}
+                  {edu.courses.length > 0 && <p>Courses: {edu.courses.join(', ')}.</p>}
+                </div>
+              </details>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="rail" id="publications">
+      <h2 class="label">Publications</h2>
+      <ol class="entries">
+        {publications.map((pub) => (
+          <li>
+            <h3 class="paper"><Ext href={pub.link}>{pub.title}</Ext></h3>
+            <details class="more">
+              <summary>Details<span class="sr-only">: {pub.title}</span></summary>
+              <div class="stack detail">
+                <p>{pub.authors.join(', ')}.</p>
+                <p class="quiet">{pub.conference}. {pub.date}, article {pub.articleNo}, pp. {pub.pages}.</p>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="rail" id="colophon">
+      <h2 class="label">Colophon</h2>
+      <div class="stack measure">
+        <p>
+          The site is set as a cyanotype, the sun print: paper brushed with iron salts and left in the light. The same
+          chemistry gave architects the blueprint. By day the page is the paper and the blue is brushed on. By night the
+          whole sheet is blue.
+        </p>
+        <p class="quiet">
+          Every photograph is toned in your browser and opens as it was taken. The type is Newsreader and Routed Gothic.
+        </p>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 2.5rem var(--gap);
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .bio {
+    margin-top: 1.5rem;
+    max-width: 31em;
+    font-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.4rem);
+    line-height: 1.5;
+  }
+  .intro__print { display: block; }
+
+  .entries { display: grid; gap: 1.6rem; }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr);
+    align-items: baseline;
+    gap: 0.1rem 1.5rem;
+  }
+  .entry h3,
+  .paper { font-weight: 600; }
+  .entry .meta { text-align: right; white-space: nowrap; }
+  .paper { max-width: 34em; }
+  .detail { max-width: 36em; padding-bottom: 0.4rem; color: var(--ink-2); }
+  .detail strong { color: var(--ink); }
+  .detail ul { padding-left: 1.1em; list-style: disc; }
+  .detail li + li { margin-top: 0.3em; }
+
+  @media (max-width: 61.99rem) {
+    .entry { grid-template-columns: minmax(0, 1fr); }
+    .entry .meta { text-align: left; }
+  }
+  @media (max-width: 47.99rem) {
+    .intro { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+// One photograph, printed: toned blue and worn inside a hand-coated sheet.
+// Styles are in global.css (.print), because the home page and the viewer reuse them.
+import type { Photo } from '../data/photos';
+import { photoUrl, photoSrcset, brushFor } from '../lib/photos';
+
+interface Props {
+  photo: Photo;
+  /** Position in a list. It varies which coated sheet the print wears. */
+  index?: number;
+  /** How wide the print is shown, as a CSS `sizes` value. */
+  sizes: string;
+  widths?: number[];
+  /** Load straight away instead of when it nears the screen. */
+  eager?: boolean;
+  /** Start as a blank coated sheet and develop when it comes into view. */
+  develop?: boolean;
+  /** Ask for the image in a way that lets a canvas read its pixels. */
+  readable?: boolean;
+  class?: string;
+}
+
+const {
+  photo,
+  index = 0,
+  sizes,
+  widths = [300, 600, 900],
+  eager = false,
+  develop = true,
+  readable = false,
+  class: className,
+} = Astro.props;
+
+const fallbackWidth = Math.min(photo.width, widths[Math.min(1, widths.length - 1)]);
+---
+<span
+  class:list={['print', className]}
+  style={`--ar:${(photo.width / photo.height).toFixed(4)};--brush:url(${brushFor(photo, index)})`}
+  data-develop={develop ? '' : undefined}
+>
+  <span class="print__sheet">
+    <img
+      class="print__neg tone"
+      src={photoUrl(photo, fallbackWidth)}
+      srcset={photoSrcset(photo, widths)}
+      sizes={sizes}
+      alt={photo.alt}
+      width={photo.width}
+      height={photo.height}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      crossorigin={readable ? 'anonymous' : undefined}
+    />
+  </span>
+</span>
