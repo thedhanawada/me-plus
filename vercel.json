@@ -17,6 +17,11 @@
       "source": "/work",
       "destination": "/about",
       "permanent": true
+    },
+    {
+      "source": "/tv",
+      "destination": "/after-hours",
+      "permanent": true
     }
   ],
   "headers": [

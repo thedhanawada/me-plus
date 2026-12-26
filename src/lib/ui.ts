@@ -2,13 +2,13 @@
 export const link = 'link';
 
 // The site's pages, in the order they appear in the navigation.
-// The number keys 2 to 6 follow the same order (1 is home).
+// The number keys from 2 up follow the same order (1 is home).
+// Notes is off the site for now. The essays are still in src/content/posts and src/data/posts.ts.
 export const NAV = [
   { href: '/art', label: 'Photographs', section: 'photographs' },
-  { href: '/notes', label: 'Notes', section: 'notes' },
   { href: '/projects', label: 'Projects', section: 'projects' },
   { href: '/about', label: 'About', section: 'about' },
-  { href: '/tv', label: 'After hours', section: 'after-hours' },
+  { href: '/after-hours', label: 'After hours', section: 'after-hours' },
 ] as const;
 
 export type Section = 'home' | (typeof NAV)[number]['section'];

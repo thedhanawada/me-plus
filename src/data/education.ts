@@ -20,8 +20,8 @@ export const education: Education[] = [
     courses: [],
     achievements: [
       "Distinction Awardee, 2021 Dean's Honours List",
-      'Recipient of Melbourne School of Engineering Scholarship, 2020',
-      'Recipient of Leaders in Communities Award, 2021'
+      'Melbourne School of Engineering Scholarship, 2020',
+      'Leaders in Communities Award, 2021'
     ]
   },
   {

@@ -16,11 +16,11 @@ const sections = WATCHLIST_SECTIONS.map((section) => ({
 const credited = sections.some((s) => s.items.some((item) => item.poster || item.year));
 ---
 
-<Layout section="after-hours" title="After hours" description="What I'm watching, rewatching, and waiting for.">
+<Layout section="after-hours" title="After hours" description="What I’m watching, what I rewatch over dinner, and what I’m waiting for.">
   <div class="shell page">
     <header class="page-head">
       <h1 class="title">After hours</h1>
-      <p class="lede">What I'm watching, rewatching over dinner, and waiting on.</p>
+      <p class="lede">What I’m watching, what I rewatch over dinner, and what I’m waiting for.</p>
     </header>
 
     {sections.length === 0 ? (

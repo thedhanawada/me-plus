@@ -1,24 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Print from '../components/Print.astro';
-import { photos } from '../data';
 import { NAV } from '../lib/ui';
-import { cloud, brushSets } from '../lib/photos';
+import { brushSets } from '../lib/photos';
+import { CROWDS, caption, plate } from '../lib/people';
 
-if (!cloud) console.warn('[home] VITE_CLOUDINARY_CLOUD_NAME is not set; the home page shows a blank sheet.');
-
-// Every photograph can be printed here; the page starts with the first favourite.
-// The script that coats the sheets carries the same list (src/scripts/exposure.ts).
-const first = photos[0];
+// The sheet starts with two paper people holding hands. The script that coats the sheets
+// draws the bigger crowds with the same code (src/scripts/exposure.ts, src/lib/people.ts).
+const first = plate(CROWDS[0]);
 ---
 
-<Layout section="home" photos>
+<Layout section="home">
   <div class="shell home">
     <div class="home__words">
       <header>
         <h1 class="home__name">N.R. Dhanawada</h1>
         <p class="home__lede">
-          Solutions architect in Sydney. Mostly, I find why something is broken and fix it properly instead of patching the symptom.
+          I’m a solutions architect in Sydney. I believe in a kinder world, where we help each other.
         </p>
       </header>
       <nav aria-label="Site" class="home__nav">
@@ -30,39 +27,22 @@ const first = photos[0];
       </nav>
     </div>
 
-    {cloud ? (
-      <figure
-        class="exposure"
-        style={`--ar:${(first.width / first.height).toFixed(4)}`}
-        data-cloud={cloud}
-        data-brushes={JSON.stringify(brushSets)}
-      >
-        <div class="exposure__sheet">
-          <Print
-            photo={first}
-            sizes="(min-width: 60rem) 30rem, 80vw"
-            widths={[480, 720, 960, 1280, 1600]}
-            eager
-            readable
-            develop={false}
-          />
-          <canvas aria-hidden="true"></canvas>
-        </div>
-        <figcaption>
-          <p class="exposure__status" data-status></p>
-          <p class="exposure__actions" data-actions hidden>
-            <button type="button" class="link" data-new>Coat a new sheet</button>
-            <button type="button" class="link" data-keep hidden>Keep this print</button>
-          </p>
-        </figcaption>
-      </figure>
-    ) : (
-      <div class="exposure" style="--ar:0.8">
-        <div class="exposure__sheet">
-          <span class="print print--blank" style="--ar:0.8;--brush:url(/brush/p1.webp)"><span class="print__sheet"></span></span>
-        </div>
+    <figure class="exposure" style={`--ar:${(first.w / first.h).toFixed(4)}`} data-brushes={JSON.stringify(brushSets)}>
+      <div class="exposure__sheet">
+        <span class="print" style={`--ar:${(first.w / first.h).toFixed(4)};--brush:url(${brushSets.landscape[0]})`}>
+          <span class="print__sheet">
+            <img class="print__neg tone" src={first.src} alt={first.alt} width={first.w} height={first.h} decoding="async" />
+          </span>
+        </span>
+        <canvas aria-hidden="true"></canvas>
       </div>
-    )}
+      <figcaption>
+        <p class="exposure__status" data-status>{caption(first.people)}</p>
+        <p class="exposure__actions" data-actions hidden>
+          <button type="button" class="link" data-new>Add more people</button>
+        </p>
+      </figcaption>
+    </figure>
   </div>
 </Layout>
 
@@ -102,15 +82,18 @@ const first = photos[0];
   }
   .home__nav a {
     display: inline-block;
-    padding-block: 0.22rem;
+    padding: 0.22rem 0.16em;
+    margin-inline: -0.16em;
     font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
     line-height: 1.25;
     letter-spacing: -0.015em;
     text-decoration: none;
-    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 82% / 0 0.42em;
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 50% / 0 1.45em;
     transition: background-size 0.35s var(--ease), color 0.2s, translate 0.35s var(--ease);
   }
-  .home__nav a:hover { color: var(--hover-ink); background-size: 100% 0.42em; translate: 0.35rem 0; }
+  @media (hover: hover) {
+    .home__nav a:hover { color: var(--hover-ink); background-size: 100% 1.45em; translate: 0.35rem 0; }
+  }
   .home__nav a:active { translate: 0.35rem 1px; }
 
   .exposure {

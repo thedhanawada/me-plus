@@ -15,7 +15,7 @@ interface Props {
 }
 
 const DEFAULT_DESCRIPTION =
-  'The personal website of N.R. Dhanawada. Notes, photographs, projects, and work.';
+  'The personal website of N.R. Dhanawada. Photographs, projects and work.';
 
 const { title, description = DEFAULT_DESCRIPTION, section, photos = false } = Astro.props;
 const fullTitle = title ? `N.R. Dhanawada - ${title}` : 'N.R. Dhanawada';
@@ -47,7 +47,6 @@ const home = section === 'home';
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
-    <link rel="alternate" type="application/rss+xml" title="N.R. Dhanawada - Notes" href="/rss.xml" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -124,7 +123,6 @@ const home = section === 'home';
           <li><a href="mailto:nirmal@dhanawada.org" class="link">nirmal@dhanawada.org</a></li>
           <li><a href="https://github.com/thedhanawada" class="link">GitHub</a></li>
           <li><a href="https://github.com/thedhanawada/me-plus" target="_blank" rel="noopener noreferrer" class="link">Source</a></li>
-          <li><a href="/rss.xml" class="link">RSS</a></li>
         </ul>
         <button id="shortcuts-toggle" type="button" class="link">Keyboard shortcuts</button>
       </div>
@@ -135,7 +133,7 @@ const home = section === 'home';
       <h2 id="shortcuts-title">Keyboard shortcuts</h2>
       <dl>
         <dt>1</dt><dd>home</dd>
-        <dt>2 to 6</dt><dd>photographs, notes, projects, about, after hours</dd>
+        <dt>2 to {NAV.length + 1}</dt><dd>{NAV.map((item) => item.label.toLowerCase()).join(', ')}</dd>
         <dt>t</dt><dd>sun print or blueprint</dd>
         <dt>?</dt><dd>this list</dd>
         <dt>esc</dt><dd>close it</dd>
