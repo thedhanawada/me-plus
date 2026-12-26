@@ -1,0 +1,154 @@
+---
+import Analytics from '@vercel/analytics/astro';
+import Tones from '../components/Tones.astro';
+import '../styles/global.css';
+import { NAV, type Section } from '../lib/ui';
+
+interface Props {
+  /** Shown after "N.R. Dhanawada - " in the tab; omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Which page of the navigation this is. The home page carries its own navigation. */
+  section?: Section;
+  /** Pages that show photographs open a connection to the image host early. */
+  photos?: boolean;
+}
+
+const DEFAULT_DESCRIPTION =
+  'The personal website of N.R. Dhanawada. Notes, photographs, projects, and work.';
+
+const { title, description = DEFAULT_DESCRIPTION, section, photos = false } = Astro.props;
+const fullTitle = title ? `N.R. Dhanawada - ${title}` : 'N.R. Dhanawada';
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/', Astro.site).href;
+const shareImage = new URL('/og.png', Astro.site).href;
+const home = section === 'home';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="N.R. Dhanawada" />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="N.R. Dhanawada" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="N.R. Dhanawada, solutions architect in Sydney. dhanawada.org" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <link rel="alternate" type="application/rss+xml" title="N.R. Dhanawada - Notes" href="/rss.xml" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#f2ede0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a2c50" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/routed-gothic.woff2" as="font" type="font/woff2" crossorigin />
+    {photos && <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />}
+
+    <!-- Which tone curve a photograph takes. Kept in the page so that url(#...) points at the page's own filters. -->
+    <style is:inline>
+      .tone { filter: url(#cy-print); }
+      @supports (color: light-dark(#000, #fff)) {
+        @media (prefers-color-scheme: dark) {
+          :root:not([data-theme='light']) .tone { filter: url(#cy-blue); }
+        }
+        :root[data-theme='dark'] .tone { filter: url(#cy-blue); }
+      }
+    </style>
+
+    <!-- Before anything paints: honour a theme the reader chose earlier, and note that scripts run.
+         If the page's own scripts never arrive, stop waiting for them so nothing stays hidden. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+        } catch (e) {}
+        setTimeout(function () {
+          if (!root.classList.contains('ready')) root.classList.remove('js');
+        }, 5000);
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a href="#main" class="sr-only skip">Skip to content</a>
+
+    <header class="shell masthead">
+      {!home && <a href="/" class="masthead__name">N.R. Dhanawada</a>}
+      <div class="masthead__side">
+        {!home && (
+          <Fragment>
+            <!-- On a narrow screen the navigation is a sheet of its own, opened from here.
+                 Where the browser has no popover, it simply stays in the masthead. -->
+            <button class="chip label menu-open" type="button" popovertarget="site-nav">Menu</button>
+            <nav id="site-nav" aria-label="Site" class="site-nav" popover>
+              <div class="site-nav__top">
+                <a href="/" class="masthead__name">N.R. Dhanawada</a>
+                <button class="chip label" type="button" popovertarget="site-nav" popovertargetaction="hide" autofocus>Close</button>
+              </div>
+              <ul class="label">
+                {NAV.map((item) => (
+                  <li><a href={item.href} aria-current={item.section === section ? 'page' : undefined}>{item.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </Fragment>
+        )}
+        <button class="chip label mode" type="button" data-theme-toggle>
+          <span class="sr-only">Switch to </span><span class="mode__night">Blueprint</span><span class="mode__day">Sun print</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1"><slot /></main>
+
+    <footer class="shell footer">
+      <div class="footer__row">
+        <ul>
+          <li><a href="mailto:nirmal@dhanawada.org" class="link">nirmal@dhanawada.org</a></li>
+          <li><a href="https://github.com/thedhanawada" class="link">GitHub</a></li>
+          <li><a href="https://github.com/thedhanawada/me-plus" target="_blank" rel="noopener noreferrer" class="link">Source</a></li>
+          <li><a href="/rss.xml" class="link">RSS</a></li>
+        </ul>
+        <button id="shortcuts-toggle" type="button" class="link">Keyboard shortcuts</button>
+      </div>
+      <p class="footer__note">© N.R. Dhanawada · The projects and opinions on this site are my own and do not represent my employer or my family.</p>
+    </footer>
+
+    <dialog id="shortcuts" class="sheet-dialog" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <dt>1</dt><dd>home</dd>
+        <dt>2 to 6</dt><dd>photographs, notes, projects, about, after hours</dd>
+        <dt>t</dt><dd>sun print or blueprint</dd>
+        <dt>?</dt><dd>this list</dd>
+        <dt>esc</dt><dd>close it</dd>
+      </dl>
+      <label><input id="shortcuts-enabled" type="checkbox" checked /><span>Enable single-key shortcuts</span></label>
+      <form method="dialog"><button class="link">Close</button></form>
+    </dialog>
+
+    <Tones />
+    <Analytics />
+  </body>
+</html>
+
+<script>
+  import '../scripts/site';
+</script>

@@ -1,19 +1,42 @@
 ---
-import PageHeader from '../components/PageHeader.astro';
-import Plain from '../layouts/Plain.astro';
-import { link } from '../lib/ui';
+import Layout from '../layouts/Layout.astro';
 ---
 
-<Plain title="Not found" description="There's nothing at this address.">
-  <PageHeader title="Page not found" />
-  <p>
-    There’s no page at <code id="missing-path" class="text-text-primary">this address</code>.
-  </p>
-  <p class="mt-4"><a href="/" class={link}>Home</a></p>
-</Plain>
+<Layout title="Not found" description="There's nothing at this address.">
+  <div class="shell page lost">
+    <span class="print print--blank" style="--ar:0.8;--brush:url(/brush/p3.webp)" aria-hidden="true">
+      <span class="print__sheet"></span>
+    </span>
+    <div>
+      <h1 class="title">Page not found</h1>
+      <p class="lede">
+        There’s no page at <code id="missing-path">this address</code>. This sheet was never exposed.
+      </p>
+      <p class="home"><a href="/" class="link">Home</a></p>
+    </div>
+  </div>
+</Layout>
 
 <script>
   // The page is static, so fill in the path the visitor actually asked for.
   const el = document.getElementById('missing-path');
   if (el) el.textContent = location.pathname;
 </script>
+
+<style>
+  .lost {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+    gap: 2rem var(--gap);
+  }
+  .lost .print { width: min(100%, 19rem); }
+  .lede { max-width: 26ch; }
+  .lede code { font-family: var(--mono); font-size: 0.8em; color: var(--ink); overflow-wrap: anywhere; }
+  .home { margin-top: 1.5rem; }
+
+  @media (max-width: 47.99rem) {
+    .lost { grid-template-columns: minmax(0, 1fr); }
+    .lost .print { width: min(60%, 14rem); }
+  }
+</style>
