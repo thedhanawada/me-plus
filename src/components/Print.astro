@@ -15,8 +15,6 @@ interface Props {
   eager?: boolean;
   /** Start as a blank coated sheet and develop when it comes into view. */
   develop?: boolean;
-  /** Ask for the image in a way that lets a canvas read its pixels. */
-  readable?: boolean;
   class?: string;
 }
 
@@ -27,7 +25,6 @@ const {
   widths = [300, 600, 900],
   eager = false,
   develop = true,
-  readable = false,
   class: className,
 } = Astro.props;
 
@@ -50,7 +47,6 @@ const fallbackWidth = Math.min(photo.width, widths[Math.min(1, widths.length - 1
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined}
       decoding="async"
-      crossorigin={readable ? 'anonymous' : undefined}
     />
   </span>
 </span>

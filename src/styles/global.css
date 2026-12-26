@@ -61,7 +61,7 @@
   --block: #0a2f55; /* a brushed block that carries text */
   --on-block: #f2ede0;
   --sens: #d5d36a; /* emulsion before the sun */
-  --mark: #d5d36a; /* the swipe behind a hovered link */
+  --mark: #d5d36a; /* the highlight behind a hovered link */
   --hover-ink: #0c2a4a;
   --latent: #d5d36a; /* a print that has not developed yet */
 
@@ -207,14 +207,18 @@ main:focus { outline: none; }
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 92% / 0 0.5em;
+  /* On hover the highlight runs behind the whole word, never part of it. */
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 50% / 0 1.5em;
   transition: background-size 0.3s var(--ease), color 0.2s, text-decoration-color 0.2s;
 }
-.link:hover,
-.prose a:hover {
-  color: var(--hover-ink);
-  text-decoration-color: currentColor;
-  background-size: 100% 0.5em;
+/* Only where there is a pointer to hover with. On a touch screen a hover sticks after a tap. */
+@media (hover: hover) {
+  .link:hover,
+  .prose a:hover {
+    color: var(--hover-ink);
+    text-decoration-color: currentColor;
+    background-size: 100% 1.5em;
+  }
 }
 .link:active,
 .prose a:active { translate: 0 1px; }
@@ -282,12 +286,15 @@ main:focus { outline: none; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 2.2vw, 1.9rem); }
 .site-nav li a {
   display: block;
-  padding-block: 0.8rem;
+  padding: 0.8rem 0.5em;
+  margin-inline: -0.5em;
   text-decoration: none;
-  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 62% / 0 0.6em;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 50% / 0 2em;
   transition: background-size 0.3s var(--ease), color 0.2s;
 }
-.site-nav li a:hover { color: var(--hover-ink); background-size: 100% 0.6em; }
+@media (hover: hover) {
+  .site-nav li a:hover { color: var(--hover-ink); background-size: 100% 2em; }
+}
 .site-nav li a[aria-current='page'] {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -364,14 +371,16 @@ main:focus { outline: none; }
     }
     .site-nav:popover-open li a {
       display: inline-block;
-      padding-block: 0.32rem;
-      background-position-y: 84%;
-      background-size: 0 0.36em;
+      padding: 0.32rem 0.14em;
+      margin-inline: -0.14em;
+      background-size: 0 100%;
     }
-    .site-nav:popover-open li a:hover { background-size: 100% 0.36em; }
+    @media (hover: hover) {
+      .site-nav:popover-open li a:hover { background-size: 100% 100%; }
+    }
     .site-nav:popover-open li a[aria-current='page'] {
-      text-decoration: none;
-      background-size: 100% 0.36em;
+      text-decoration-thickness: 0.05em;
+      text-underline-offset: 0.18em;
     }
   }
 }

@@ -8,13 +8,13 @@ export interface MediaEntry {
 export const WATCHLIST_MEDIA: MediaEntry[] = [
   // Currently Watching
   { id: 71712, type: 'tv', category: 'current', title: 'The Good Doctor' },
-  { id: 124364, type: 'tv', category: 'current', title: 'FROM' },
   { id: 197067, type: 'tv', category: 'current', title: 'Extraordinary Attorney Woo' },
   { id: 87917, type: 'tv', category: 'current', title: 'For All Mankind' },
   { id: 61692, type: 'tv', category: 'current', title: 'Fresh Off the Boat' },
 
   // Waiting for Next Season
   { id: 125988, type: 'tv', category: 'waiting', title: 'Silo' },
+  { id: 124364, type: 'tv', category: 'waiting', title: 'FROM' },
   { id: 250307, type: 'tv', category: 'waiting', title: 'The Pitt' },
   { id: 95396, type: 'tv', category: 'waiting', title: 'Severance' },
 

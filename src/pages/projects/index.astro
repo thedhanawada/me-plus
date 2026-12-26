@@ -37,7 +37,7 @@ import { products, featuredProject, contributions, archivedProjects } from '../.
     </ul>
 
     <section class="rail" id="contributions">
-      <h2 class="label">Contributions</h2>
+      <h2 class="label">Open source contributions</h2>
       <ul class="rows">
         {contributions.map((contribution) => (
           <li>
@@ -91,10 +91,12 @@ import { products, featuredProject, contributions, archivedProjects } from '../.
   }
   .selected h2 a {
     text-decoration: none;
-    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 86% / 0 0.36em;
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 50% / 0 1.08em;
     transition: background-size 0.4s var(--ease), color 0.2s;
   }
-  .selected h2 a:hover { color: var(--hover-ink); background-size: 100% 0.36em; }
+  @media (hover: hover) {
+    .selected h2 a:hover { color: var(--hover-ink); background-size: 100% 1.08em; }
+  }
   .selected .arrow { margin-left: 0.3em; font-size: 0.6em; color: var(--ink-3); transition: translate 0.3s var(--ease), color 0.2s; }
   .selected a:hover .arrow { color: inherit; translate: 0.15em 0; }
   .selected a:hover .arrow--out { translate: 0.12em -0.12em; }

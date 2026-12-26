@@ -57,19 +57,19 @@ export interface ArchivedProject {
 
 export const featuredProject: FeaturedProject = {
   name: 'forceCalendar',
-  tagline: 'A calendar engine and UI library for Salesforce.',
+  tagline: 'A calendar you can build into Salesforce apps.',
   description:
-    'Built for the constraints of the Salesforce platform — Locker Service compatible, zero dependencies, pure JavaScript. Handles RFC 5545 recurrence, timezone math, conflict detection, search, and ICS import/export. The interface package provides month, week, day, and list views as Web Components.',
+    'Plain JavaScript with no dependencies, and it works with Salesforce Locker Service. It handles repeating events (RFC 5545), time zones, clashing events, search, and importing and exporting ICS files. It comes with month, week, day and list views, built as Web Components.',
   packages: [
     {
       name: '@forcecalendar/core',
       version: '2.1.20',
-      summary: 'Pure JS calendar engine — zero deps, Locker Service compatible',
+      summary: 'The calendar logic. Plain JavaScript, no dependencies, and it works with Salesforce Locker Service.',
     },
     {
       name: '@forcecalendar/interface',
       version: '1.0.57',
-      summary: 'Web Components UI — month, week, day, and list views',
+      summary: 'The part you see. Month, week, day and list views, built as Web Components.',
     },
   ],
   links: {
@@ -124,7 +124,7 @@ export const archivedProjects: ArchivedProject[] = [
   },
   {
     title: 'LiveValidateJS',
-    description: 'Real-time form validation as users type.',
+    description: 'Checks a form as you type.',
     links: {
       github: 'https://github.com/thedhanawada/LiveValidateJS',
       npm: 'https://www.npmjs.com/package/livevalidatejs',

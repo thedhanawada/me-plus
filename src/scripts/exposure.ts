@@ -1,18 +1,17 @@
 // The sheet on the home page: coated, exposed, washed and fixed while you watch.
 //
 // It is a cyanotype in miniature, and hurried. A brush lays the sensitiser down,
-// light turns it wherever the negative lets light through, and water carries the
-// rest away. Anything held over the sheet while it exposes leaves a pale shadow,
-// and no coat or exposure is quite even, so no two prints come out the same.
+// light turns it everywhere except under the paper people lying on it, and water
+// carries the rest away. Anything held over the sheet while it exposes leaves a pale
+// shadow too, and no coat or exposure is quite even, so no two prints come out the same.
 //
 // The page already holds the finished print as plain HTML and CSS. This file draws
 // over it. Without WebGL, or for a reader who asks for less motion, the plain print
-// stays and the only thing this file does is change the photograph.
-import { photos } from '../data/photos';
-import { photoAddress } from '../lib/cloudinary';
+// stays and the only thing this file does is change the picture.
+import { CROWDS, caption, plate, type Plate } from '../lib/people';
 import { PRINT_RAMP, BLUEPRINT_RAMP } from '../lib/tones';
 
-interface Sheet { id: string; w: number; h: number; alt: string }
+type Sheet = Plate;
 type Phase = 'coating' | 'waiting' | 'exposing' | 'washing' | 'fixed' | 'lost';
 
 const COAT_MS = 1500; // the brush crossing the sheet
@@ -21,11 +20,8 @@ const EXPOSE_MS = 6400; // in the sun, give or take
 const WASH_MS = 2300; // water running down the sheet
 const DEEPEN_MS = 2600; // the blue darkening as it dries
 const GRID = 80; // the light each part of the sheet has received is kept at this resolution
-const WIDTHS = [480, 720, 960, 1280, 1600];
 
 const SENSITISER = { day: [0.835, 0.827, 0.416], night: [0.875, 0.878, 0.478] };
-const PAPER = { day: '#f2ede0', night: '#0a2c50' };
-const PENCIL = { day: '#3d5670', night: '#b6cbde' };
 
 const VERTEX = `
 attribute vec2 corner;
@@ -147,16 +143,11 @@ function start(figure: HTMLElement) {
   const status = figure.querySelector<HTMLElement>('[data-status]');
   const actions = figure.querySelector<HTMLElement>('[data-actions]');
   const again = figure.querySelector<HTMLButtonElement>('[data-new]');
-  const keep = figure.querySelector<HTMLButtonElement>('[data-keep]');
-  if (!print || !img || !canvas || !status || !actions || !again || !keep) return;
+  if (!print || !img || !canvas || !status || !actions || !again) return;
 
-  // The photographs are known when the site is built, so the list comes with this file and is
-  // not read back out of the page. The page only names the account that holds them, and that
-  // name is escaped before it goes anywhere near an address.
-  const sheets: Sheet[] = photos.map((p) => ({ id: p.id, w: p.width, h: p.height, alt: p.alt }));
+  // One sheet for each size of crowd, drawn the first time it is asked for.
+  const sheetAt = (i: number): Sheet => plate(CROWDS[i]);
   const brushes: Record<string, string[]> = JSON.parse(figure.dataset.brushes ?? '{}');
-  const cloud = encodeURIComponent(figure.dataset.cloud ?? '');
-  if (!sheets.length || !cloud) return;
 
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -164,13 +155,12 @@ function start(figure: HTMLElement) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const SAY: Record<Phase, string> = {
-    coating: 'Coating the sheet.',
-    waiting: 'Coated. Waiting for the negative.',
-    exposing: `Exposing. Your ${coarse ? 'finger' : 'pointer'} casts a shadow, and the sheet keeps it.`,
+  const SAY: Record<Exclude<Phase, 'fixed'>, string> = {
+    coating: 'Coating the paper.',
+    waiting: 'Coated.',
+    exposing: `Printing in the light. Hold your ${coarse ? 'finger' : 'pointer'} over it and you leave a shadow too.`,
     washing: 'Washing.',
-    fixed: 'Fixed. No two come out the same.',
-    lost: 'The photograph did not arrive.',
+    lost: 'The print didn’t load.',
   };
 
   let index = 0;
@@ -181,23 +171,23 @@ function start(figure: HTMLElement) {
     const set = brushes[shapeOf(sheet)] ?? [];
     return set[Math.floor(Math.random() * set.length)] ?? '';
   };
-  const widthFor = (sheet: Sheet) => {
-    const want = print.clientWidth * Math.min(devicePixelRatio || 1, 2);
-    return Math.min(sheet.w, WIDTHS.find((w) => w >= want) ?? WIDTHS[WIDTHS.length - 1]);
-  };
-
-  // Put the next photograph into the plain print. Both ways of showing it start here.
+  // Put the next picture into the plain print. Both ways of showing it start here.
   const mount = (sheet: Sheet, brush: string) => {
     const ratio = (sheet.w / sheet.h).toFixed(4);
     figure.style.setProperty('--ar', ratio);
     print.style.setProperty('--ar', ratio);
     if (brush) print.style.setProperty('--brush', `url(${brush})`);
-    img.removeAttribute('srcset');
-    img.removeAttribute('sizes');
     img.width = sheet.w;
     img.height = sheet.h;
     img.alt = sheet.alt;
-    img.src = photoAddress(cloud, sheet.id, widthFor(sheet));
+    img.src = sheet.src;
+  };
+
+  // The button says what it will do: bring more people, or go back to two.
+  const next = () => {
+    index = (index + 1) % CROWDS.length;
+    again.textContent = index === CROWDS.length - 1 ? 'Start again with two' : 'Add more people';
+    return sheetAt(index);
   };
 
   actions.hidden = false;
@@ -207,14 +197,14 @@ function start(figure: HTMLElement) {
   const plain = () => {
     figure.classList.remove('is-live');
     figure.classList.add('is-plain');
-    status.textContent = '';
-    keep.hidden = true;
+    status.textContent = caption(CROWDS[index]);
     again.onclick = () => {
-      index = (index + 1) % sheets.length;
+      const sheet = next();
       const mine = ++job;
       print.dataset.develop = '';
       print.classList.remove('is-developed');
-      mount(sheets[index], pickBrush(sheets[index]));
+      mount(sheet, pickBrush(sheet));
+      status.textContent = caption(sheet.people);
       const show = () => { if (mine === job) print.classList.add('is-developed'); };
       arrived(img).then(show, show);
     };
@@ -347,11 +337,10 @@ function start(figure: HTMLElement) {
     sendLight();
   };
 
-  const enter = (next: Phase) => {
-    phase = next;
+  const enter = (to: Phase) => {
+    phase = to;
     clock = 0;
-    status.textContent = SAY[next];
-    keep.hidden = next !== 'fixed';
+    status.textContent = to === 'fixed' ? caption(CROWDS[index]) : SAY[to];
   };
 
   const advance = (ms: number) => {
@@ -434,10 +423,11 @@ function start(figure: HTMLElement) {
       if (mine !== job) return;
       upload(0, gl.RGB, img);
       negative = true;
-      if (phase === 'waiting') enter('exposing'); // the coat was dry before the photograph came
+      if (phase === 'waiting') enter('exposing'); // the coat was dry before the picture was ready
       run();
     } catch {
-      if (mine === job) enter('lost');
+      // A browser that will not hand the drawing to the sheet still has the plain print.
+      if (mine === job) plain();
     }
   };
 
@@ -471,44 +461,9 @@ function start(figure: HTMLElement) {
     plain();
   });
 
-  again.onclick = () => {
-    index = (index + 1) % sheets.length;
-    coatSheet(sheets[index], true);
-  };
+  again.onclick = () => coatSheet(next(), true);
 
-  // The print, on a margin of paper, with where it came from pencilled underneath.
-  keep.onclick = () => {
-    const night = isNight();
-    const margin = Math.round(canvas.width * 0.09);
-    const foot = Math.round(margin * 0.75);
-    const out = document.createElement('canvas');
-    out.width = canvas.width + margin * 2;
-    out.height = canvas.height + margin * 2 + foot;
-    const page = out.getContext('2d');
-    if (!page) return;
-    draw(); // the drawing buffer is only guaranteed to hold a frame drawn in this same task
-    page.fillStyle = night ? PAPER.night : PAPER.day;
-    page.fillRect(0, 0, out.width, out.height);
-    page.drawImage(canvas, margin, margin);
-    page.fillStyle = night ? PENCIL.night : PENCIL.day;
-    page.font = `${Math.round(margin * 0.27)}px "Routed Gothic", sans-serif`;
-    page.textBaseline = 'middle';
-    const line = canvas.height + margin + foot;
-    page.fillText('DHANAWADA.ORG', margin, line);
-    page.textAlign = 'right';
-    const made = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-    page.fillText(made.toUpperCase(), out.width - margin, line);
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'sun-print.png';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-    }, 'image/png');
-  };
-
-  coatSheet(sheets[0], false);
+  coatSheet(sheetAt(0), false);
 }
 
 const figure = document.querySelector<HTMLElement>('.exposure');
