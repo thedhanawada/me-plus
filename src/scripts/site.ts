@@ -19,19 +19,14 @@ const tintChrome = () => {
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', colour));
 };
 
-// Anything drawn by script (the sheet on the home page) repaints when it hears this.
-const announce = () => document.dispatchEvent(new CustomEvent('themechange'));
-
 const toggleTheme = () => {
   const next = isDark() ? 'light' : 'dark';
   root.dataset.theme = next;
   try { localStorage.setItem('theme', next); } catch { /* private mode */ }
   tintChrome();
-  announce();
 };
 
 tintChrome();
-system.addEventListener('change', announce);
 document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', toggleTheme));
 
 // ---------- The navigation sheet on a narrow screen ----------
