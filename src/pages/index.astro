@@ -1,12 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Ext from '../components/Ext.astro';
 import { NAV } from '../lib/ui';
-import { brushSets } from '../lib/photos';
-import { CROWDS, caption, plate } from '../lib/people';
+import { artwork } from '../data/artwork';
 
-// The sheet starts with two paper people holding hands. The script that coats the sheets
-// draws the bigger crowds with the same code (src/scripts/exposure.ts, src/lib/people.ts).
-const first = plate(CROWDS[0]);
+// The print is on the page whole. The script tears it and lets the visitor put it
+// back together (src/scripts/mend.ts, src/lib/tear.ts).
+const ratio = (artwork.width / artwork.height).toFixed(4);
+const [small] = artwork.files;
+const srcset = artwork.files.map((file) => `${file.src} ${file.width}w`).join(', ');
 ---
 
 <Layout section="home">
@@ -27,19 +29,37 @@ const first = plate(CROWDS[0]);
       </nav>
     </div>
 
-    <figure class="exposure" style={`--ar:${(first.w / first.h).toFixed(4)}`} data-brushes={JSON.stringify(brushSets)}>
-      <div class="exposure__sheet">
-        <span class="print" style={`--ar:${(first.w / first.h).toFixed(4)};--brush:url(${brushSets.landscape[0]})`}>
-          <span class="print__sheet">
-            <img class="print__neg tone" src={first.src} alt={first.alt} width={first.w} height={first.h} decoding="async" />
-          </span>
-        </span>
-        <canvas aria-hidden="true"></canvas>
+    <figure class="mend">
+      <div class="mend__table" data-table>
+        <div class="mend__home" data-home>
+          <div class="mend__whole" data-whole>
+            <div class="mend__paper">
+              <span class="print" style={`--ar:${ratio};--brush:url(/brush/l2.webp)`}>
+                <span class="print__sheet">
+                  <img
+                    class="print__neg tone"
+                    src={small.src}
+                    srcset={srcset}
+                    sizes="(min-width: 60rem) 36rem, 88vw"
+                    alt={artwork.alt}
+                    width={artwork.width}
+                    height={artwork.height}
+                    decoding="async"
+                    fetchpriority="high"
+                  />
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
       <figcaption>
-        <p class="exposure__status" data-status>{caption(first.people)}</p>
-        <p class="exposure__actions" data-actions hidden>
-          <button type="button" class="link" data-new>Add more people</button>
+        <p class="mend__status" data-status aria-live="polite" hidden></p>
+        <p class="mend__actions" data-actions hidden>
+          <button type="button" class="link" data-mend>Mend it for me</button>
+        </p>
+        <p class="mend__credit">
+          <Ext href={artwork.href}>{artwork.title}</Ext>, drawn by {artwork.artist} {artwork.made}. {artwork.holder}.
         </p>
       </figcaption>
     </figure>
@@ -47,14 +67,12 @@ const first = plate(CROWDS[0]);
 </Layout>
 
 <script>
-  import '../scripts/exposure';
+  import '../scripts/mend';
 </script>
 
 <style>
-  /* Words on the left, the sheet on the right; both fit in one screen. */
+  /* Words on the left, the print on the right; both fit in one screen. */
   .home {
-    --sheet: min(74dvh, 44rem);
-    --caption: 5.75rem; /* room under the sheet for two lines of status and the buttons */
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     column-gap: var(--gap);
@@ -66,7 +84,6 @@ const first = plate(CROWDS[0]);
     flex-direction: column;
     justify-content: space-between;
     gap: 2.5rem;
-    padding-bottom: var(--caption); /* the last link sits level with the foot of the sheet */
   }
   .home__name {
     font-size: clamp(2.6rem, 1.1rem + 3.7vw, 4rem);
@@ -96,51 +113,96 @@ const first = plate(CROWDS[0]);
   }
   .home__nav a:active { translate: 0.35rem 1px; }
 
-  .exposure {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
-    min-height: calc(var(--sheet) + var(--caption));
-  }
-  .exposure__sheet { position: relative; width: min(100%, calc(var(--sheet) * var(--ar))); }
-  .exposure canvas {
-    position: absolute;
-    inset: 0;
-    display: none;
-    width: 100%;
-    height: 100%;
-    touch-action: pan-y;
-  }
-  .exposure figcaption {
-    width: min(100%, calc(var(--sheet) * var(--ar)));
-    min-width: min(100%, 17rem);
-    height: var(--caption);
-    padding-top: 0.8rem;
-  }
-  .exposure__status {
-    min-height: 2.9em;
-    font: 400 0.9375rem / 1.45 var(--tech);
-    color: var(--ink-2);
-  }
-  .exposure__actions { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: 1rem; }
-  .exposure__actions button { padding-block: 0.35rem; }
-
-  /* While the sheet is being drawn, the plain print underneath stays out of sight. */
-  :global(.js) .exposure :global(.print__sheet) { opacity: 0; }
-  :global(.js) .exposure.is-plain :global(.print__sheet),
-  :global(.js) .exposure :global(.print--blank .print__sheet) { opacity: 1; }
-  .exposure.is-live canvas { display: block; }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.js) .exposure :global(.print__sheet) { opacity: 1; }
-  }
-
   @media (max-width: 59.99rem) {
-    .home { --sheet: min(62dvh, 34rem); grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
-    .home__words { gap: 1.5rem; padding-bottom: 0; }
+    .home { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+    .home__words { gap: 1.5rem; }
     .home__nav ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
     .home__nav a { font-size: 1.375rem; padding-block: 0.5rem; }
     .home__nav a:hover { translate: none; }
-    .exposure { align-items: flex-start; min-height: 0; }
+  }
+</style>
+
+<style is:global>
+  /* The torn print. The scraps are made by the script, so these rules are not scoped to the page. */
+  .mend {
+    --edge: 2%; /* bare paper around the print */
+    --spill: 6%; /* room around the sheet for the scraps to lie apart */
+    --shade-near: rgb(12 42 74 / 0.24);
+    --shade-far: rgb(12 42 74 / 0.15);
+    display: flex;
+    flex-direction: column;
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    .mend {
+      --shade-near: light-dark(rgb(12 42 74 / 0.24), rgb(2 12 26 / 0.55));
+      --shade-far: light-dark(rgb(12 42 74 / 0.15), rgb(2 12 26 / 0.4));
+    }
+  }
+  /* The sheet is as wide as its column. The room around it reaches into the margins. */
+  .mend__table {
+    padding: var(--spill);
+    margin: calc(0.75rem - var(--spill)) calc(-1 * var(--spill)) 0;
+    /* A scrap's shadow may fall a little past the table, but never widens the page. */
+    overflow: clip;
+    overflow-clip-margin: 1rem;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Its own stacking order: a scrap that is picked up rises over the others, and over nothing else. */
+  .mend__home { position: relative; isolation: isolate; }
+  .mend__whole {
+    background: var(--raised);
+    box-shadow: 0 1px 1px var(--shade-near), 0 6px 12px var(--shade-far);
+  }
+  .mend__paper { padding: var(--edge); }
+  /* With scripts the whole sheet stays out of sight: the scraps are drawn over its place. */
+  .js .mend:not(.is-plain) .mend__whole { opacity: 0; }
+
+  .mend__clump {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: rotate 0.3s var(--ease), opacity 0.6s ease;
+    will-change: translate;
+  }
+  .mend.is-torn .mend__clump { opacity: 1; }
+  .mend__clump.is-gliding {
+    transition: translate var(--glide, 420ms) var(--ease), rotate var(--glide, 420ms) var(--ease), opacity 0.6s ease;
+  }
+  .mend__shadow,
+  .mend__scrap,
+  .mend__seam { position: absolute; display: block; }
+  /* The script reads the two shadow colours from here, and draws the shadow itself. */
+  .mend__shadow {
+    color: var(--shade-near);
+    border-top-color: var(--shade-far);
+    transition: translate 0.25s var(--ease), scale 0.25s var(--ease), opacity 0.25s;
+  }
+  /* A scrap that is picked up casts its shadow further. */
+  .mend__clump.is-held .mend__shadow { translate: 0 0.5rem; scale: 1.03; opacity: 0.85; }
+  .mend__scrap { pointer-events: auto; touch-action: none; cursor: inherit; }
+  .mend.is-whole .mend__scrap { pointer-events: none; touch-action: auto; }
+  /* The joins, in the colour of the emulsion before the sun. The script reads the colour from here. */
+  .mend__seam { color: var(--sens); }
+  /* The scraps could not be made: the print is shown whole and there is nothing to mend. */
+  .mend.is-plain .mend__clump,
+  .mend.is-plain .mend__status,
+  .mend.is-plain .mend__actions { display: none; }
+
+  .mend figcaption { padding-top: 0.25rem; }
+  .mend__status { font: 400 0.9375rem / 1.45 var(--tech); color: var(--ink-2); }
+  .mend__actions { font-size: 1rem; }
+  .mend__actions button { padding-block: 0.35rem; }
+  .mend__credit { margin-top: 0.5rem; font: 400 0.8125rem / 1.45 var(--tech); color: var(--ink-3); }
+
+  /* One column: the table stays inside it, so nothing reaches past the edge of a phone. */
+  @media (max-width: 59.99rem) {
+    .mend { --spill: 5%; }
+    .mend__table { margin: 0; overflow-clip-margin: 0px; }
+  }
+  @media print {
+    .mend__clump { display: none; }
+    .js .mend:not(.is-plain) .mend__whole { opacity: 1; }
   }
 </style>

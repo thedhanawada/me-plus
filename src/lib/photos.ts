@@ -26,8 +26,3 @@ export const brushFor = (photo: Pick<Photo, 'width' | 'height'>, index = 0) => {
   const set = BRUSHES[shapeOf(photo)];
   return `/brush/${set[index % set.length]}.webp`;
 };
-
-/** Every sheet of each shape, for the page that coats its own. */
-export const brushSets = Object.fromEntries(
-  Object.entries(BRUSHES).map(([shape, names]) => [shape, names.map((name) => `/brush/${name}.webp`)]),
-);

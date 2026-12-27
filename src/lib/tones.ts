@@ -1,9 +1,7 @@
 // The two tone curves that turn a photograph into a cyanotype.
 //
-// Each is six colours, from the darkest part of a picture to the lightest. The
-// same numbers feed the SVG filters every toned image uses (components/Tones.astro)
-// and the shader that exposes the sheet on the home page (scripts/exposure.ts), so
-// the two always agree.
+// Each is six colours, from the darkest part of a picture to the lightest. They
+// feed the SVG filters every toned image uses (components/Tones.astro).
 export type Ramp = readonly (readonly [number, number, number])[];
 
 /** Sun print: Prussian blue shadows, highlights the colour of the paper. */
